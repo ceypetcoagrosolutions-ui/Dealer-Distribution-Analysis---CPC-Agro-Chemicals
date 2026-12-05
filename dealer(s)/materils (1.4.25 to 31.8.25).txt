@@ -1,0 +1,39 @@
+
+No. of Material: 33
+
+	Material	   Invoiced Qty		     Net Value		    Tax amount
+
+	Total	    140,484.000	***	226,213,924.48	LKR	 46,536,079.73	LKR
+	FLIPPER (BIOLOGICAL INSSECTICIED)	              7	CAN	     34,494.39	LKR	      7,096.08	LKR
+	FLIPPER (BIOLOGICAL INSSECTICIED)	             11	PAC	      9,305.66	LKR	      1,914.33	LKR
+	FLIPPER (BIOLOGICAL INSSECTICIED)	             30	PAC	     49,700.68	LKR	     10,224.29	LKR
+	Ceypetcrone (Prophenofos 50%)-100 ML	         10,172	BT	  5,581,590.72	LKR	  1,148,228.46	LKR
+	Ceypetcrone(Prophenofos 50%)-200 ML	         10,203	BT	  9,752,629.56	LKR	  2,006,281.89	LKR
+	Ceypetcrone (Prophenofos 50%)-400 ML	         10,661	BT	 19,214,344.27	LKR	  3,952,718.67	LKR
+	FIPRONIL 0.3% G  500 GRM	          5,770	PAC	  2,709,190.87	LKR	    557,326.87	LKR
+	FIPRONIL 0.3%G 01 KG	          4,431	PAC	  3,584,062.01	LKR	    737,302.85	LKR
+	FIPRONIL 0.3% G 02 KG	          5,954	PAC	  9,129,830.03	LKR	  1,878,162.06	LKR
+	B.P.M.C. 50% EC-100 ML	          3,345	BT	  1,475,917.27	LKR	    303,621.37	LKR
+	B.P.M.C. 50% EC-200 ML	          5,211	BT	  3,755,355.89	LKR	    772,540.93	LKR
+	B.P.M.C. 50% EC-400 ML	          4,319	BT	  5,599,916.55	LKR	  1,151,998.51	LKR
+	m.c.p.a. 60%- 01LTR	            206	CAN	    394,395.59	LKR	     81,133.83	LKR
+	m.c.p.a. 60%- 200ML	          1,335	BT	    546,443.10	LKR	    112,412.67	LKR
+	m.c.p.a. 60%- 400ML	            736	BT	    555,976.04	LKR	    114,373.48	LKR
+	Diuron 80% W.P 500 GRM	            401	PAC	    534,924.43	LKR	    110,042.94	LKR
+	Diuron 80% WP  01 KG	          3,525	PAC	  8,792,503.96	LKR	  1,808,768.27	LKR
+	Diuron 80% W.P-25 KG	             37	BAG	  2,052,552.98	LKR	    422,245.20	LKR
+	Glyphosate 36%-01 LTR	         16,178	CAN	 16,917,580.38	LKR	  3,480,241.26	LKR
+	Glyphosate 36%-02 LTS	          9,331	CAN	 17,204,622.71	LKR	  3,539,286.01	LKR
+	Glyphosate 36%-04LTS	         28,841	CAN	106,018,419.94	LKR	 21,809,803.71	LKR
+	Glyphosate 36%-400 ML	          5,761	BT	  2,754,343.52	LKR	    566,616.75	LKR
+	TEBUCONAZOLE 25% EW-50ML	          1,846	BT	    709,758.03	LKR	    146,009.39	LKR
+	TEBUCONAZOLE 25% EW-100ML	          1,961	BT	  1,369,242.15	LKR	    281,676.63	LKR
+	TEBUCONAZOLE 25% EW-200ML	          1,543	BT	  1,661,894.36	LKR	    341,880.26	LKR
+	TEBUCONAZOLE 25% EW-400ML	            198	BT	    407,647.57	LKR	     83,860.10	LKR
+	Mancozeb 80% WP-100 GRM	          1,156	PAC	    309,201.68	LKR	     63,608.10	LKR
+	Mancozeb 80% WP-200 GRM	          1,301	PAC	    485,561.41	LKR	     99,888.16	LKR
+	Mancozeb 80% WP-500 GRM	            734	PAC	    481,686.04	LKR	     99,091.11	LKR
+	Mancozeb 80% WP-01 KG	          2,740	PAC	  2,618,149.50	LKR	    538,598.13	LKR
+	Captan 50 % W.P. 100 GRM.	          1,919	PAC	    833,355.74	LKR	    171,435.45	LKR
+	Captan 50 % W.P. 200 GRM.	            452	PAC	    366,570.02	LKR	     75,409.66	LKR
+	Captan 50 % W.P. 500 GRM.	            169	PAC	    302,757.43	LKR	     62,282.31	LKR

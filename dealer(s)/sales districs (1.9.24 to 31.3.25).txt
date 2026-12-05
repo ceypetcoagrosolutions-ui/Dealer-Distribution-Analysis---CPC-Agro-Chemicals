@@ -1,0 +1,30 @@
+
+No. of Sales district: 24
+
+	Sales district	   Invoiced Qty		     Net Value		    Tax amount
+
+	Total	    189,468.000	***	345,207,897.48	LKR	 71,013,505.29	LKR
+		     37,538.000	***	 21,485,917.32	LKR	  4,420,019.41	LKR
+	Kandy	     16,658.000	***	 43,161,043.23	LKR	  8,877,308.60	LKR
+	Matale	      6,427.000	***	 10,012,494.44	LKR	  2,059,741.13	LKR
+	Nuwara Eliya	      4,762.000	***	  6,822,871.31	LKR	  1,403,581.18	LKR
+	Batticaloa	      1,075.000	***	  1,491,256.71	LKR	    306,776.98	LKR
+	Ampara	     14,217.000	***	 25,140,425.00	LKR	  5,171,814.84	LKR
+	Trincomalee	            115	CAN	    289,775.47	LKR	     59,611.76	LKR
+	Anuradhapura	      8,134.000	***	 12,703,072.89	LKR	  2,613,239.12	LKR
+	Polonnaruwa	      1,152.000	***	  1,990,517.75	LKR	    409,483.50	LKR
+	Jaffna	      1,371.000	***	  2,393,138.02	LKR	    492,309.41	LKR
+	Vavuniya	      2,286.000	***	  3,696,372.94	LKR	    760,407.10	LKR
+	Killinochchi	        205.000	***	    296,120.26	LKR	     60,916.98	LKR
+	Kurunegala	      5,639.000	***	  9,726,327.26	LKR	  2,000,871.80	LKR
+	Puttalam	      6,519.000	***	  8,563,899.44	LKR	  1,761,740.37	LKR
+	Ratnapura	     20,244.000	***	 28,863,947.09	LKR	  5,937,806.97	LKR
+	Kegalle	      2,830.000	***	  4,222,353.37	LKR	    868,610.24	LKR
+	Galle	      6,111.000	***	 11,773,423.11	LKR	  2,421,994.22	LKR
+	Matara	        410.000	***	  1,074,268.63	LKR	    220,995.39	LKR
+	Hambantota	      1,504.000	***	  2,549,495.47	LKR	    524,474.79	LKR
+	Badulla	      5,703.000	***	  6,542,150.00	LKR	  1,345,832.07	LKR
+	Monaragala	     13,012.000	***	 21,124,179.99	LKR	  4,345,604.69	LKR
+	Colombo	     22,107.000	***	 99,072,569.14	LKR	 20,380,919.55	LKR
+	Gampaha	      5,807.000	***	 12,103,159.39	LKR	  2,489,826.67	LKR
+	Kalutara	      5,642.000	***	 10,109,119.25	LKR	  2,079,618.52	LKR

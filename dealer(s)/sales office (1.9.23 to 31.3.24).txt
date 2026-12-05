@@ -1,0 +1,14 @@
+
+No. of Sales Office: 8
+
+	Sales Office	   Invoiced Qty		     Net Value		    Tax amount
+
+	Total	    223,656.000	***	498,235,568.77	LKR	 92,184,903.49	LKR
+		     33,287.000	***	 16,155,025.44	LKR	  2,973,306.15	LKR
+	HEAD OFFICE CPC(M)	    166,542.000	***	439,130,666.38	LKR	 81,196,432.35	LKR
+	R.O. (NC) - ANURADHA	      1,475.000	***	  2,202,435.91	LKR	    425,717.94	LKR
+	R.O. (UVA) - BADULLA	        950.000	***	  1,362,073.45	LKR	    251,201.85	LKR
+	R.O.( C ) - KANDY	      1,052.000	***	  2,123,516.05	LKR	    388,557.58	LKR
+	R.O. (SAB)-KOLONNAWA	     19,061.000	***	 33,890,287.93	LKR	  6,324,138.49	LKR
+	R.O. (NW) - KURUNEGA	        181.000	***	    877,381.40	LKR	    165,617.55	LKR
+	R.O. (W)-NUGEGODA	      1,108.000	***	  2,494,182.21	LKR	    459,931.58	LKR

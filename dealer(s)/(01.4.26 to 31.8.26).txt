@@ -1,0 +1,149 @@
+
+No. of Sold-to party: 143
+
+	Sold-to party	  Invoiced Quantity		       Net Value		      Tax amount
+
+	Total	      113,014.000	***	    200,016,317.54	LKR	    41,133,578.18	LKR
+	OUFF ENTERPRISES (PVT) LTD (AGRO)	        1,118.000	***	      1,688,243.70	LKR	       347,300.55	LKR
+	WELAGEDARA AGRO CHEMICALS	          552.000	***	        928,385.63	LKR	       190,984.78	LKR
+	MR.S.M.K. PODIBANDA	              144	BT	         85,512.54	LKR	        17,591.39	LKR
+	SARABOOMI AGRO SERVICE	          138.000	***	        434,629.01	LKR	        89,410.61	LKR
+	MR.R. GAMINI JAYAMANNA	          660.000	***	        594,088.24	LKR	       121,902.22	LKR
+	MS.ARUNAS AGROCHEMICALS	          210.000	***	        342,567.67	LKR	        70,472.02	LKR
+	NEW AGRO LANKA	          296.000	***	        318,725.04	LKR	        65,567.17	LKR
+	ABDUL MAJEED MOHAMED RAFEEK	        1,220.000	***	      2,192,905.87	LKR	       451,118.18	LKR
+	K. RAJENDRAN	          708.000	***	        791,817.02	LKR	       162,890.28	LKR
+	MR.A.I.M.BAZEER	              760	BT	      1,236,483.20	LKR	       254,365.71	LKR
+	MR.A.N.DISSANAYAKE	        1,610.000	***	      1,763,700.58	LKR	       362,823.32	LKR
+	KUMME STORES	        1,594.000	***	      2,454,858.23	LKR	       504,070.62	LKR
+	MR.S.M.S.SAMARANAYAKA	          578.000	***	        649,325.98	LKR	       133,577.45	LKR
+	MR.H.M.GUNASEKARA	          244.000	***	        246,823.88	LKR	        50,775.90	LKR
+	GENERAL MANAGER	            2,300	CAN	     10,875,988.75	LKR	     2,237,376.64	LKR
+	DEPUTY DIRECTOR AGRICULTURE	          100.000	***	        182,629.77	LKR	        37,570.06	LKR
+	ROSHAN SANJEEWA	       10,862.000	***	     17,321,577.41	LKR	     3,561,781.06	LKR
+	HERBET WIJESIRI	          707.000	***	      1,091,762.76	LKR	       224,594.25	LKR
+	DUMBARA CHEMICALS	              292	BT	        364,781.84	LKR	        75,041.86	LKR
+	CHAMINDA WERAKKODI	               76	BT	        162,107.57	LKR	        33,348.30	LKR
+	NEW KINGS FORAGE	          294.000	***	        288,300.39	LKR	        59,152.38	LKR
+	K.D.P.ARASAKULARATHNE & SON	               40	BT	         25,213.19	LKR	         5,186.79	LKR
+	RUBBER RESERCH INSTITUTE	               60	CAN	        287,629.46	LKR	        59,170.30	LKR
+	JANATHA  ESTATE DEVELOPMENT BOARD	              675	CAN	      3,235,831.36	LKR	       665,665.79	LKR
+	SRI RANGANATHAN	          784.000	***	        576,489.73	LKR	       118,593.77	LKR
+	SUGATH CHEMICALS	              684	BT	        584,136.60	LKR	       120,166.87	LKR
+	AMPARA M.P.C.S LTD	          118.000	***	        236,868.23	LKR	        48,727.82	LKR
+	RANBIM AGRO CENTRE	           80.000	***	         48,582.45	LKR	         9,785.02	LKR
+	SARUKETHA AGRO CHEMICALS	          586.000	***	        666,774.68	LKR	       137,010.99	LKR
+	SARUKRUSHI SEVA	               72	CAN	        243,141.43	LKR	        50,018.35	LKR
+	SARUBIMA	          696.000	***	        956,130.54	LKR	       196,068.62	LKR
+	REETA STORES	          448.000	***	        638,059.67	LKR	       131,259.77	LKR
+	KEERTHI STORES	               72	CAN	        260,135.46	LKR	        53,514.32	LKR
+	RAJANGANAYA KRUSHI SEVA	           84.000	***	        151,508.07	LKR	        31,167.80	LKR
+	DEVIKA CHEMICALS	          459.000	***	        593,687.43	LKR	       121,755.06	LKR
+	SAMAGI CHEMICALS	          107.000	***	        165,498.90	LKR	        34,045.95	LKR
+	K DONESAN & BROTHER'S	          206.000	***	        408,387.38	LKR	        84,012.26	LKR
+	ANAND CHEMICALS	          298.000	***	        227,829.89	LKR	        46,534.40	LKR
+	DEPUTY DIRECTOR OF AGRICULTURE (SEE	           24.000	***	        103,324.33	LKR	        21,255.58	LKR
+	JAYATUNGE CHEMICALS	          724.000	***	      1,100,766.43	LKR	       226,134.60	LKR
+	HEMANTHA TRADE CENTRE	               40	BT	         55,734.42	LKR	        11,465.53	LKR
+	SUHADA AGRO (PVT) LTD	        3,385.000	***	      4,109,061.08	LKR	       845,304.04	LKR
+	RANGA CHEMICALS	               72	BT	         31,768.63	LKR	         6,535.35	LKR
+	NEW DISSANAYAKE CHEMICALS	               92	BT	         69,383.25	LKR	        13,896.71	LKR
+	VEERASAKTHI CHEMICALS	        1,464.000	***	      2,438,978.33	LKR	       501,739.48	LKR
+	N R G CHEMICAL CENTRE	               56	BT	         50,248.06	LKR	        10,336.88	LKR
+	AGALAWATTE PLANTATION PLC	            1,812	CAN	      8,611,506.00	LKR	     1,771,533.87	LKR
+	AGARAPATANA PLANTATIONS PLC	              675	CAN	      3,123,476.11	LKR	       642,552.39	LKR
+	KOTAGALA PLANTATION PLC	              699	CAN	      3,350,883.15	LKR	       689,333.90	LKR
+	HORANA PLANTATION PLC	              250	CAN	      1,198,456.06	LKR	       246,542.88	LKR
+	KEGALLE PLANTATINS PLC	              574	CAN	      2,579,676.67	LKR	       530,683.56	LKR
+	KELANI VALLEY PLANTATIONS PLC	            1,000	CAN	      4,793,824.24	LKR	       986,171.52	LKR
+	LALAN RUBBEERS (PVT) LTD	              500	CAN	      2,247,105.11	LKR	       462,267.90	LKR
+	MASKELIYA PLANTATIONS PLC	              477	CAN	      2,218,641.80	LKR	       456,412.52	LKR
+	NAMUNUKULA PLANTATION PLC	              129	CAN	        618,403.33	LKR	       127,216.13	LKR
+	TALAWAKELLE TEA ESTATES PLC	            1,112	CAN	      5,180,925.56	LKR	     1,065,804.90	LKR
+	SRILANKA STATE PLANTATION CORPORATI	              400	CAN	      1,917,529.69	LKR	       394,468.61	LKR
+	CENTRAL HOUSE	          340.000	***	        263,565.97	LKR	        54,220.04	LKR
+	PALLEWELA AGRO CENTRE	          551.000	***	        829,845.82	LKR	       170,713.46	LKR
+	CHANDANA AGRO CHEMICALS	          503.000	***	        542,660.91	LKR	       111,634.62	LKR
+	ASIRI STORES	               60	PAC	        139,336.07	LKR	        28,663.81	LKR
+	SIFAN AGRO CENTRE	          173.000	***	        298,776.33	LKR	        61,463.40	LKR
+	TEA SMALL HOLDING DEVELOPMENT AUTHO	                6	CAN	         28,762.95	LKR	         5,917.02	LKR
+	SRILANKA TEA BOARD - RATNAPURA	                3	CAN	         14,381.48	LKR	         2,958.52	LKR
+	TEA RESEARCH INSTITUTE	               92	CAN	        441,031.82	LKR	        90,727.79	LKR
+	CECILIYAN ASSOCIATES (PVT) LTD	               38	CAN	        182,165.32	LKR	        37,474.52	LKR
+	L P FERNANDO & SONS	               20	CAN	         95,876.48	LKR	        19,723.43	LKR
+	GLOBAL AGRO	          258.000	***	        551,228.42	LKR	       113,397.10	LKR
+	WENDALA PLANTATION (PVT) LTD	               20	CAN	         95,876.48	LKR	        19,723.45	LKR
+	MJF TEA GARDENS (PVT) LTD	               48	CAN	        227,847.65	LKR	        46,872.15	LKR
+	GAMMADUWA PLANTATIONS (PVT) LTD	               39	CAN	        183,064.17	LKR	        37,659.43	LKR
+	MEEZAN HATALE PLANTATIONS (PVT) LTD	              155	CAN	        675,365.24	LKR	       138,934.17	LKR
+	HALLOOWELLA ESTATE	                5	CAN	         23,969.13	LKR	         4,930.86	LKR
+	KUTTAPITIYA TEA ESTATE	               35	CAN	        167,783.85	LKR	        34,516.00	LKR
+	ABIRAMI VELAAN KALANCHIYAM	        2,030.000	***	      2,975,308.70	LKR	       611,759.92	LKR
+	SURIYAKANDA PLANTATION (PVT) LTD	               41	CAN	        192,651.82	LKR	        39,631.77	LKR
+	MANHINDRA WATTA	               24	CAN	        115,051.77	LKR	        23,668.12	LKR
+	A R F DISTRIBUTOR	            1,112	BT	      1,941,269.92	LKR	       399,352.40	LKR
+	A WIJAYARATHNAM	        2,447.000	***	      3,602,631.04	LKR	       741,122.76	LKR
+	CHARITHA RASANGA SENANAYAKA	          459.000	***	        569,188.86	LKR	       116,338.68	LKR
+	LANKA SUGAR COMPANY (PVT) LTD	            2,500	PAC	      5,805,669.49	LKR	     1,194,325.37	LKR
+	GALOYA PLANTATIONS (PVT) LTD	            1,000	PAC	      2,322,267.80	LKR	       477,730.14	LKR
+	GAMAGE AGRO CENTER	          225.000	***	        301,585.46	LKR	        62,041.28	LKR
+	N S K STORES	          917.000	***	      1,075,672.59	LKR	       221,284.23	LKR
+	M R M FERTILIZER TRADING	          193.000	***	        279,543.61	LKR	        57,506.90	LKR
+	KETHBIMA FERTILIZER	        1,174.000	***	      2,353,473.27	LKR	       484,149.65	LKR
+	LANKA STORES	          713.000	***	        838,516.08	LKR	       172,185.21	LKR
+	C B UPCOUNTRY TRADERS (PVT) LTD	           45.000	***	         58,886.08	LKR	        12,113.87	LKR
+	SEETHA ELIYA FARM	          115.000	***	        281,077.34	LKR	        57,822.41	LKR
+	KANDAPOLA FARM	          112.000	***	        236,672.27	LKR	        48,687.53	LKR
+	UDA RADELLA FARM	           90.000	***	        206,267.15	LKR	        42,432.68	LKR
+	PIDURUTALAGALA FARM	               20	CAN	         95,876.48	LKR	        19,723.43	LKR
+	MEEPILIMANA FARM	                4	CAN	         19,175.30	LKR	         3,944.69	LKR
+	RAHANGALA FARM	           67.000	***	        143,220.91	LKR	        29,462.99	LKR
+	KAHAGOLLA SALES CENTER	               13	BT	         20,349.70	LKR	         4,186.27	LKR
+	GREEN HOUSE	           43.000	***	         48,135.63	LKR	         9,902.33	LKR
+	KORANAYAKA PATHIRANAGE RANJITH	        1,179.000	***	      1,657,603.11	LKR	       337,878.54	LKR
+	ISURU HARDWARE AND AGRO CENTER	          584.000	***	        547,835.84	LKR	       112,699.19	LKR
+	AGRARIAN SERVICE CENTER	              420	BT	        555,353.76	LKR	       114,245.76	LKR
+	KURUNEGALA PLANTATION LTD-PANNALA	        1,050.000	***	      4,995,647.99	LKR	     1,027,690.12	LKR
+	MANUKA HARDWARE (PVT) LTD	               46	CAN	         95,942.83	LKR	        19,737.08	LKR
+	LATHEESAN AGRO CENTRE	               66	CAN	        214,378.49	LKR	        44,101.32	LKR
+	C N W FERTILIZERS	          666.000	***	      1,369,278.76	LKR	       281,684.03	LKR
+	PRIYANKA CHEMICALS	          801.000	***	        849,037.49	LKR	       174,037.77	LKR
+	GOVISELA AGRO CENTER	          120.000	***	        142,739.85	LKR	        29,364.01	LKR
+	POHORA KADE	           51.000	***	         54,005.17	LKR	        11,109.78	LKR
+	G M G BANDARA WELADASELA	              537	BT	      1,144,118.32	LKR	       235,364.67	LKR
+	KAPILA AGRO CHEMICALS	              412	BT	        313,884.36	LKR	        64,571.38	LKR
+	GOVIPURA AGRO	           35.000	***	         54,428.15	LKR	        11,196.80	LKR
+	C I C STORERS	           98.000	***	        240,056.13	LKR	        49,383.64	LKR
+	SARUKETHA AGRO	              603	BT	        515,246.93	LKR	       105,306.61	LKR
+	WIJEWICKRAMA AGRO CENTER & WIJEWICK	          174.000	***	        304,532.25	LKR	        62,647.49	LKR
+	EASTERN CHEMICALS	            1,116	BT	      2,351,223.99	LKR	       483,686.90	LKR
+	NEW RAJARATA AGRO CHEMICALS	        1,052.000	***	      1,489,144.27	LKR	       306,342.44	LKR
+	CEYLON ELECTRICITY BOARD (AGRO)	               38	CAN	        182,165.33	LKR	        37,474.51	LKR
+	B N TRADERS	              352	BT	        409,969.01	LKR	        84,337.61	LKR
+	SAMEERA AGRO CENTER	               20	BT	         43,107.10	LKR	         8,867.87	LKR
+	NEW NATIONAL TRADERS	          231.000	***	        197,936.84	LKR	        40,719.00	LKR
+	GALAWATTE LAXAPANAGALA ESTATE	               12	CAN	         57,525.89	LKR	        11,834.06	LKR
+	S & S AGENCIES (PVT) LIMITED	          244.000	***	        254,967.59	LKR	        52,451.18	LKR
+	DOLE LANKA (PVT) LTD	            1,450	BT	      3,607,808.90	LKR	       742,187.90	LKR
+	JEYA LANKA ENTERPRISES	              388	BT	        523,266.66	LKR	       107,644.89	LKR
+	NEW SAMAN GROUP (PVT) LTD	               12	CAN	         57,525.89	LKR	        11,834.06	LKR
+	LAWAL KOTUWA FERTILIZER	          671.000	***	      1,026,079.61	LKR	       210,705.47	LKR
+	SRI LANKA LAND DEVELOPMENT CORPORAT	               65	CAN	         90,568.45	LKR	        18,631.47	LKR
+	UVA HALPEWATTE ESTATES (PVT) LTD	               93	CAN	        225,127.27	LKR	        46,312.52	LKR
+	BESTA TRADE CENTER	          736.000	***	        978,902.44	LKR	       201,376.93	LKR
+	KOTADENIYAWA AGRO	          603.000	***	        858,747.69	LKR	       176,659.06	LKR
+	PELWATTE SUGAR FACTORY	            2,500	PAC	      5,805,669.49	LKR	     1,194,325.37	LKR
+	KATUNAYAKE AVIATION	               14	CAN	         34,896.22	LKR	         7,178.75	LKR
+	SARUKETH CHEMICAL	          596.000	***	        736,281.68	LKR	       151,465.70	LKR
+	MAHIYANGANA FORAGE STORES	          209.000	***	        246,264.06	LKR	        50,660.71	LKR
+	NEW PRIYANKA CHEMICALS	              460	BT	        654,879.52	LKR	       134,719.90	LKR
+	KULASEKARA AGRO CENTER	              164	BT	        192,642.06	LKR	        39,629.77	LKR
+	THURULIYA AGROCHEMICAL (PVT) LTD	              452	BT	        392,911.55	LKR	        80,140.13	LKR
+	GANGA FORAGE	               92	BT	         69,383.25	LKR	        13,896.71	LKR
+	CITY CHEMICALS	              144	BT	        131,597.94	LKR	        27,071.95	LKR
+	E & P FUNCTION CPC HEAD OFFICE	                2	CAN	          9,587.66	LKR	         1,972.36	LKR
+	RANKETHA AGRO CENTER	               56	BT	         54,739.18	LKR	        11,260.78	LKR
+	HANGARANKANDA ESTATE	          125.000	***	        362,937.29	LKR	        74,662.40	LKR
+	One Time Customer for  Agro	       14,238.000	***	     40,551,530.12	LKR	     8,341,552.21	LKR
+	CPC AGRO PLANT	          906.000	***	              0.00	LKR	             0.00	LKR
+	AGRO SALES CENTRE	       20,024.000	***	              0.00	LKR	             0.00	LKR

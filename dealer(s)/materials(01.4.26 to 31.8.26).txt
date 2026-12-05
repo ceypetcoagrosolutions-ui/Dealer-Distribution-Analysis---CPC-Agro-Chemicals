@@ -1,0 +1,49 @@
+
+No. of Material: 43
+
+	Material	  Invoiced Quantity		       Net Value		      Tax amount
+
+	Total	      113,014.000	***	    200,016,317.54	LKR	    41,133,578.18	LKR
+	FLIPPER (BIOLOGICAL INSSECTICIED)	              103	CAN	        137,977.55	LKR	        28,384.33	LKR
+	FLIPPER (BIOLOGICAL INSSECTICIED)	                3	PAC	          2,537.91	LKR	           522.09	LKR
+	Ceypetcrone (Prophenofos 50%)-100 ML	            7,339	BT	      5,396,787.85	LKR	     1,110,211.53	LKR
+	Ceypetcrone(Prophenofos 50%)-200 ML	            9,139	BT	     11,309,301.60	LKR	     2,326,516.32	LKR
+	Ceypetcrone (Prophenofos 50%)-400 ML	           11,476	BT	     27,150,628.13	LKR	     5,585,347.86	LKR
+	FIPRONIL 0.3% G  500 GRM	            2,180	PAC	      1,041,570.26	LKR	       214,268.78	LKR
+	FIPRONIL 0.3%G 01 KG	            1,188	PAC	      1,111,424.09	LKR	       228,638.97	LKR
+	FIPRONIL 0.3% G 02 KG	            1,404	PAC	      2,328,902.89	LKR	       479,095.14	LKR
+	FIPRONIL 5% SC (LIQUID) 50 ML	            1,435	BT	        350,002.02	LKR	        63,000.20	LKR
+	FIPRONIL 5% SC (LIQUID) 100 ML	            1,183	BT	        438,149.73	LKR	        90,134.87	LKR
+	FIPRONIL 5% SC (LIQUID) 200 ML	              995	BT	        596,862.25	LKR	       122,784.81	LKR
+	FIPRONIL 5% SC (LIQUID) 400 ML	            1,186	BT	      1,640,651.02	LKR	       337,509.85	LKR
+	IMIDACLOPRID 200G/L SL 50 ML	              761	BT	        163,118.66	LKR	        29,361.35	LKR
+	IMIDACLOPRID 200G/L SL 100 ML	              717	BT	        227,618.47	LKR	        46,825.10	LKR
+	IMIDACLOPRID 200G/L SL 200 ML	              725	BT	        622,082.65	LKR	       127,973.02	LKR
+	IMIDACLOPRID 200G/L SL 400 ML	              814	BT	      1,538,923.33	LKR	       316,582.84	LKR
+	B.P.M.C. 50% EC-100 ML	            2,667	BT	        938,498.08	LKR	       193,065.04	LKR
+	B.P.M.C. 50% EC-200 ML	            3,240	BT	      1,881,036.98	LKR	       386,961.44	LKR
+	B.P.M.C. 50% EC-400 ML	            3,834	BT	      4,366,792.40	LKR	       898,323.79	LKR
+	m.c.p.a. 60%- 01LTR	               16	CAN	         48,170.46	LKR	         9,909.47	LKR
+	m.c.p.a. 60%- 200ML	              895	BT	        491,455.14	LKR	       101,100.80	LKR
+	m.c.p.a. 60%- 400ML	              684	BT	        821,212.24	LKR	       168,937.08	LKR
+	Diuron 80% W.P 500 GRM	              681	PAC	        778,543.64	LKR	       160,159.72	LKR
+	Diuron 80% WP  01 KG	            6,862	PAC	     15,894,781.83	LKR	     3,269,828.09	LKR
+	Diuron 80% W.P-25 KG	               58	BAG	      3,300,937.79	LKR	       679,059.26	LKR
+	PRETILACHLOR 30% EC-01LTS	              929	CAN	      1,792,894.41	LKR	       368,828.92	LKR
+	PRETILACHLOR 30% EC-200ML	              251	BT	        135,834.09	LKR	        27,943.29	LKR
+	PRETILACHLOR 30% EC-400ML	              574	BT	        471,752.16	LKR	        97,047.45	LKR
+	Glyphosate 36%-01 LTR	            9,291	CAN	      8,830,684.80	LKR	     1,816,622.65	LKR
+	Glyphosate 36%-02 LTS	            7,306	CAN	     10,992,151.00	LKR	     2,261,273.02	LKR
+	Glyphosate 36%-04LTS	           21,501	CAN	     84,903,422.46	LKR	    17,466,086.19	LKR
+	Glyphosate 36%-400 ML	            1,954	BT	        976,183.96	LKR	       200,817.75	LKR
+	TEBUCONAZOLE 25% EW-50ML	            1,223	BT	        626,292.39	LKR	       128,839.12	LKR
+	TEBUCONAZOLE 25% EW-100ML	            1,151	BT	      1,137,904.51	LKR	       234,086.49	LKR
+	TEBUCONAZOLE 25% EW-200ML	              720	BT	      1,251,635.95	LKR	       257,483.04	LKR
+	TEBUCONAZOLE 25% EW-400ML	              662	BT	      2,194,005.64	LKR	       451,344.44	LKR
+	Mancozeb 80% WP-100 GRM	              184	PAC	         49,215.50	LKR	        10,124.48	LKR
+	Mancozeb 80% WP-200 GRM	              332	PAC	        123,909.61	LKR	        25,490.28	LKR
+	Mancozeb 80% WP-500 GRM	              101	PAC	         34,124.88	LKR	         7,020.07	LKR
+	Mancozeb 80% WP-01 KG	            2,416	PAC	      2,025,846.84	LKR	       416,751.35	LKR
+	Captan 50 % W.P. 100 GRM.	            2,639	PAC	        713,228.13	LKR	       146,723.17	LKR
+	Captan 50 % W.P. 200 GRM.	            1,121	PAC	        267,409.18	LKR	        55,010.58	LKR
+	Captan 50 % W.P. 500 GRM.	            1,074	PAC	        911,855.06	LKR	       187,584.14	LKR
