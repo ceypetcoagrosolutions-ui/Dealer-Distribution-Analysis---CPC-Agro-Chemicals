@@ -681,7 +681,8 @@ function showPacks(product,anchor){const target=document.getElementById('pack-to
  if(left+target.offsetWidth>box.width-8)left=Math.max(8,r.left-box.left-target.offsetWidth-8);
  if(top+target.offsetHeight>box.height-8)top=Math.max(8,box.height-target.offsetHeight-8);
  target.style.left=left+'px';target.style.top=top+'px';target.style.display='block'}
-function hidePacks(){const target=document.getElementById('pack-tooltip');if(target)target.style.display='none'}
+let activePackIndex=null;
+function hidePacks(){const target=document.getElementById('pack-tooltip');if(target)target.style.display='none';activePackIndex=null}
 function openDistrict(key,name){const modal=document.getElementById('district-modal');if(!modal)return;
  const products=materialData[key]||[];document.getElementById('district-modal-title').textContent=name+' district';
  const chart=document.getElementById('product-bars'),table=document.getElementById('recipient-rows');
@@ -689,10 +690,10 @@ function openDistrict(key,name){const modal=document.getElementById('district-mo
  else{const max=Math.max(...products.map(x=>Number(x.count)||0),1);
   chart.innerHTML='<div class="bar-chart">'+products.map((p,i)=>'<div class="bar-column" tabindex="0" data-index="'+i+'"><span class="bar-count">'+formatCount(p.count)+'</span><div class="bar-track"><div class="bar-fill" style="height:'+Math.max(2,Math.round((Number(p.count)||0)/max*100))+'%"></div></div><span class="bar-label">'+escapeText(p.name)+'</span></div>').join('')+'</div>';
   table.innerHTML=products.flatMap(p=>(p.recipients||[]).map(r=>'<tr><td>'+escapeText(r.product)+'</td><td>'+escapeText(r.party)+'</td><td>'+formatCount(r.count)+'</td><td>LKR '+formatCount(r.sales)+'</td></tr>')).join('')||'<tr><td colspan="4">No recipient records available.</td></tr>';
-  chart.querySelectorAll('.bar-column').forEach(el=>{const product=products[Number(el.dataset.index)];el.addEventListener('mouseenter',()=>showPacks(product,el));el.addEventListener('focus',()=>showPacks(product,el));el.addEventListener('mouseleave',hidePacks);el.addEventListener('blur',hidePacks)})}
+  chart.querySelectorAll('.bar-column').forEach(el=>{const product=products[Number(el.dataset.index)];const open=event=>{event.stopPropagation();const index=Number(el.dataset.index);if(activePackIndex===index){hidePacks()}else{activePackIndex=index;showPacks(product,el)}};el.addEventListener('click',open);el.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open(event)}})})}
  modal.classList.remove('hidden');tip.style.display='none';pinned=true}
 const closeButton=document.getElementById('district-modal-close');if(closeButton)closeButton.addEventListener('click',closeDistrict);
-const districtModal=document.getElementById('district-modal');if(districtModal)districtModal.addEventListener('click',e=>{if(e.target===districtModal)closeDistrict()});
+const districtModal=document.getElementById('district-modal');if(districtModal)districtModal.addEventListener('click',e=>{if(e.target===districtModal)closeDistrict();else if(!e.target.closest('.bar-column')&&!e.target.closest('#pack-tooltip'))hidePacks()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDistrict()});
 paths.forEach(p=>{p.addEventListener('mouseenter',e=>{if(!pinned)show(p.dataset.key,e.clientX,e.clientY)});
  p.addEventListener('mousemove',e=>{if(!pinned)move(e.clientX,e.clientY)});p.addEventListener('mouseleave',hide);
@@ -707,7 +708,7 @@ items.forEach(i=>{i.addEventListener('mouseenter',()=>show(i.dataset.key));i.add
         modal_markup = '''<div id="district-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="district-modal-title">
 <div class="modal-head"><div><p class="modal-kicker">District distribution details</p><h3 id="district-modal-title"></h3></div><button id="district-modal-close" class="modal-close" aria-label="Close district details">×</button></div>
 <div class="modal-grid">
-<section class="modal-panel"><h4>Main product categories</h4><p class="modal-hint">Categories follow the Product Details catalog. Count is total invoiced quantity. Hover or focus a bar to inspect every pack size.</p><div class="chart-scroll" id="product-bars"></div><div id="pack-tooltip"></div></section>
+<section class="modal-panel"><h4>Main product categories</h4><p class="modal-hint">Categories follow the Product Details catalog. Count is total invoiced quantity. Click a bar to inspect every pack size.</p><div class="chart-scroll" id="product-bars"></div><div id="pack-tooltip"></div></section>
 <section class="modal-panel"><h4>Material recipients</h4><p class="modal-hint">Each row shows who received a material, the invoiced quantity, and net sales.</p><div class="recipient-scroll"><table class="recipient-table"><thead><tr><th>Material</th><th>Sold-to-party</th><th>Count</th><th>Sales</th></tr></thead><tbody id="recipient-rows"></tbody></table></div></section>
 </div></div>'''
         click_action = "e.stopPropagation();paths.forEach(x=>x.classList.toggle('on',x===p));svg.classList.add('hovering');svg.insertBefore(p,svg.querySelector('text'));openDistrict(p.dataset.key,p.dataset.name)"
