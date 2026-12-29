@@ -484,19 +484,33 @@ def district_map(df, metric, material_details=False):
         Tax_Amount_LKR=("Tax_Amount_LKR", "sum"), Sold_to_Party_ID=("Sold_to_Party_ID", "nunique"),
         Material_Code=("Material_Code", "nunique"),
     ).to_dict("index")
-    details = {}
+    material_payload = {}
     if material_details:
-        detail_rows = keyed.groupby(
-            ["district_key", "Material_Name", "Pack_Size", "Sold_to_Party"], dropna=False, as_index=False
-        )["Invoiced_Quantity"].sum().sort_values("Invoiced_Quantity", ascending=False)
-        for key, group in detail_rows.groupby("district_key", sort=False):
-            lines = [
-                f"{row.Material_Name}\nPack size: {row.Pack_Size or 'Unspecified'}   •   Quantity: {row.Invoiced_Quantity:,.0f}\nSold to: {row.Sold_to_Party}"
-                for row in group.head(12).itertuples(index=False)
-            ]
-            if len(group) > 12:
-                lines.append(f"…and {len(group) - 12:,} more combinations")
-            details[key] = "\n\n".join(lines) if lines else "No product details"
+        material_rows = keyed.copy()
+        for column in ["Material_Name", "Pack_Size", "Sold_to_Party"]:
+            material_rows[column] = material_rows[column].fillna("").astype(str).str.strip()
+            material_rows.loc[material_rows[column].eq(""), column] = "Unspecified"
+        category_rows = material_rows.groupby(["district_key", "Material_Name"], as_index=False).agg(
+            Count=("Invoiced_Quantity", "sum"),
+        )
+        pack_rows = material_rows.groupby(["district_key", "Material_Name", "Pack_Size"], as_index=False).agg(
+            Count=("Invoiced_Quantity", "sum"),
+        )
+        recipient_rows = material_rows.groupby(
+            ["district_key", "Material_Name", "Sold_to_Party"], as_index=False
+        ).agg(Count=("Invoiced_Quantity", "sum"), Sales=("Net_Sales_LKR", "sum"))
+        for key, categories in category_rows.groupby("district_key", sort=False):
+            products = []
+            for row in categories.sort_values("Count", ascending=False).itertuples(index=False):
+                packs = pack_rows[(pack_rows["district_key"].eq(key)) & (pack_rows["Material_Name"].eq(row.Material_Name))]
+                recipients = recipient_rows[(recipient_rows["district_key"].eq(key)) & (recipient_rows["Material_Name"].eq(row.Material_Name))]
+                products.append({
+                    "name": row.Material_Name,
+                    "count": float(row.Count),
+                    "packs": [{"size": p.Pack_Size, "count": float(p.Count)} for p in packs.sort_values("Count", ascending=False).itertuples(index=False)],
+                    "recipients": [{"party": r.Sold_to_Party, "count": float(r.Count), "sales": float(r.Sales)} for r in recipients.sort_values("Sales", ascending=False).itertuples(index=False)],
+                })
+            material_payload[str(key)] = products
 
     def polygon_rings(geometry):
         if geometry.get("type") == "Polygon":
@@ -549,7 +563,6 @@ def district_map(df, metric, material_details=False):
             "sales": f"LKR {short(float(item.get('Net_Sales_LKR', 0)))}",
             "dealers": f"{int(item.get('Sold_to_Party_ID', 0)):,}",
             "materials": f"{int(item.get('Material_Code', 0)):,}",
-            "details": details.get(key, "No product details") if material_details else "",
         }.items())
         paths.append(f'<path class="district" tabindex="0" aria-label="{html.escape(name)}" d="{d}" fill="{shade(values[key])}" {attrs}/>')
         # Label sits at the middle of the largest ring's bounding box
@@ -590,23 +603,55 @@ li i{position:absolute;left:38px;bottom:3px;height:3px;border-radius:3px;max-wid
 .district-detail{padding:12px 0;border-top:1px solid #ffffff20}.district-detail strong{display:block;color:#f0f8f1;font-size:14px;line-height:1.4}
 .district-detail span{display:block;color:#b8d0be;font-size:12px;margin-top:4px}.district-empty{color:#b8d0be;font-size:14px;line-height:1.5;padding:12px;background:#ffffff0a;border-radius:8px}
 #district-details{white-space:pre-line;color:#eaf5ec;font-size:13px;line-height:1.55}
-@media(max-width:620px){aside{display:none}}
+.district-legend{height:100%;padding:16px;border:1px solid #ffffff24;border-radius:12px;background:#0b3524;color:#b8d0be;line-height:1.55}
+.district-legend strong{display:block;color:#f0f8f1;font:700 18px 'Bricolage Grotesque',sans-serif;margin-bottom:8px}
+#district-modal{position:absolute;inset:18px;z-index:20;background:#edf4ee;color:#173a2a;border:2px solid #d9363e;border-radius:16px;box-shadow:0 22px 60px #000b;padding:18px;overflow:auto}
+#district-modal.hidden{display:none}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.modal-kicker{margin:0 0 2px;color:#587062;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#district-modal h3{margin:0;color:#143324;font:700 25px 'Bricolage Grotesque',sans-serif}
+.modal-close{width:38px;height:38px;border:0;border-radius:10px;background:#d9363e;color:#fff;font-size:23px;cursor:pointer}
+.modal-grid{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(360px,1.1fr);gap:14px;min-height:480px}
+.modal-panel{min-width:0;padding:16px;border:1px solid #d3e3d7;border-radius:13px;background:#fff;box-shadow:0 8px 24px -20px #000}
+.modal-panel h4{margin:0 0 5px;color:#173a2a;font:700 18px 'Bricolage Grotesque',sans-serif}
+.modal-hint{margin:0 0 12px;color:#587062;font-size:12px;line-height:1.45}
+.chart-scroll{overflow-x:auto;padding:12px 0 2px}
+.bar-chart{display:flex;align-items:flex-end;gap:10px;width:max-content;min-width:100%;height:300px;padding:0 6px}
+.bar-column{position:relative;display:flex;flex:0 0 62px;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;outline:none}
+.bar-count{height:22px;color:#173a2a;font-size:11px;font-weight:700;white-space:nowrap}
+.bar-track{display:flex;align-items:flex-end;width:38px;height:215px;border-bottom:1px solid #a8c2ae;background:linear-gradient(#f7faf7,#eef5ef);border-radius:5px 5px 0 0}
+.bar-fill{width:100%;min-height:2px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#56b46b,#157a45);transition:filter .15s,transform .15s}
+.bar-column:hover .bar-fill,.bar-column:focus .bar-fill{filter:brightness(1.12);transform:scaleX(1.08)}
+.bar-label{width:62px;margin-top:7px;color:#294b34;font-size:10px;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+#pack-tooltip{position:absolute;display:none;z-index:25;width:min(310px,calc(100% - 24px));max-height:250px;overflow:auto;padding:12px;background:#fff;border:1px solid #9ab09e;border-top:4px solid #d9363e;border-radius:10px;box-shadow:0 14px 32px #0003;color:#173a2a}
+#pack-tooltip strong{display:block;margin-bottom:8px;font-size:13px}
+.mini-table,.recipient-table{width:100%;border-collapse:collapse;color:#173a2a;font-size:12px}
+.mini-table th,.mini-table td,.recipient-table th,.recipient-table td{padding:8px 9px;border-bottom:1px solid #e0e9e1;text-align:left;vertical-align:top}
+.mini-table th,.recipient-table th{position:sticky;top:0;background:#e8f2e9;color:#294b34;font-weight:700}
+.mini-table td:last-child,.mini-table th:last-child,.recipient-table td:nth-last-child(-n+2),.recipient-table th:nth-last-child(-n+2){text-align:right;white-space:nowrap}
+.recipient-scroll{max-height:420px;overflow:auto;border:1px solid #e0e9e1;border-radius:9px}
+.recipient-table td:first-child{font-weight:600}
+.empty-data{padding:18px;border-radius:9px;background:#f3f7f3;color:#587062;font-size:13px}
+@media(max-width:620px){aside{display:none}.modal-grid{grid-template-columns:1fr}.bar-chart{height:250px}.bar-track{height:170px}#district-modal{inset:8px;padding:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <div class="wrap">
 <svg viewBox="0 0 520 670" role="img" aria-label="Sri Lanka districts shaded by __METRIC__">__PATHS____LABELS__</svg>
 <aside>__ASIDE_CONTENT__</aside>
+__MODAL__
 <div id="tip"><h5 id="t-name"></h5><div class="rank" id="t-rank"></div><div class="big" id="t-value"></div><div class="what">__METRIC__</div>
 <dl><dt>Net sales</dt><dd id="t-sales"></dd><dt>Dealers</dt><dd id="t-dealers"></dd><dt>Materials</dt><dd id="t-materials"></dd>__DETAIL_ROW__</dl></div>
 </div>
 <script>
-const wrap=document.querySelector('.wrap'),svg=wrap.querySelector('svg'),tip=document.getElementById('tip');let pinned=__PIN_INITIAL__;
+const wrap=document.querySelector('.wrap'),svg=wrap.querySelector('svg'),tip=document.getElementById('tip');
+const materialMode=__MATERIAL_MODE__,materialData=__MATERIAL_DATA__;
+let pinned=__PIN_INITIAL__;
 const paths=[...svg.querySelectorAll('.district')],items=[...wrap.querySelectorAll('li')];
 function move(x,y){const box=wrap.getBoundingClientRect();let l=x-box.left+18,t=y-box.top+18;
  if(l+tip.offsetWidth>box.width-8)l-=tip.offsetWidth+36;
  if(t+tip.offsetHeight>box.height-8)t-=tip.offsetHeight+36;
  tip.style.left=Math.max(8,l)+'px';tip.style.top=Math.max(8,t)+'px'}
-function show(key,x,y){const p=paths.find(e=>e.dataset.key===key);if(!p)return;
+function show(key,x,y){if(materialMode)return;const p=paths.find(e=>e.dataset.key===key);if(!p)return;
  svg.classList.add('hovering');paths.forEach(e=>e.classList.toggle('on',e===p));
  items.forEach(e=>e.classList.toggle('on',e.dataset.key===key));
  svg.insertBefore(p,svg.querySelector('text'));
@@ -615,20 +660,57 @@ function show(key,x,y){const p=paths.find(e=>e.dataset.key===key);if(!p)return;
  tip.style.display='block';
  if(x===undefined){const r=p.getBoundingClientRect();x=r.left+r.width/2;y=r.top+r.height/2}move(x,y)}
 function hide(){if(pinned)return;svg.classList.remove('hovering');[...paths,...items].forEach(e=>e.classList.remove('on'));tip.style.display='none'}
+function escapeText(value){return String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]))}
+function formatCount(value){return new Intl.NumberFormat('en',{maximumFractionDigits:0}).format(Number(value)||0)}
+function closeDistrict(){const modal=document.getElementById('district-modal');if(modal)modal.classList.add('hidden')}
+function showPacks(product,anchor){const target=document.getElementById('pack-tooltip');if(!target)return;
+ const packs=product.packs||[];target.innerHTML='<strong>'+escapeText(product.name)+' · pack sizes</strong>'+
+  (packs.length?'<table class="mini-table"><thead><tr><th>Pack size</th><th>Count</th></tr></thead><tbody>'+packs.map(x=>'<tr><td>'+escapeText(x.size)+'</td><td>'+formatCount(x.count)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty-data">No pack-size records for this material.</div>');
+ const box=wrap.getBoundingClientRect(),r=anchor.getBoundingClientRect();let left=r.right-box.left+8,top=r.top-box.top;
+ if(left+target.offsetWidth>box.width-8)left=Math.max(8,r.left-box.left-target.offsetWidth-8);
+ if(top+target.offsetHeight>box.height-8)top=Math.max(8,box.height-target.offsetHeight-8);
+ target.style.left=left+'px';target.style.top=top+'px';target.style.display='block'}
+function hidePacks(){const target=document.getElementById('pack-tooltip');if(target)target.style.display='none'}
+function openDistrict(key,name){const modal=document.getElementById('district-modal');if(!modal)return;
+ const products=materialData[key]||[];document.getElementById('district-modal-title').textContent=name+' district';
+ const chart=document.getElementById('product-bars'),table=document.getElementById('recipient-rows');
+ if(!products.length){chart.innerHTML='<div class="empty-data">No material records match this district and the current filters.</div>';table.innerHTML='<tr><td colspan="4">No recipient records available.</td></tr>'}
+ else{const max=Math.max(...products.map(x=>Number(x.count)||0),1);
+  chart.innerHTML='<div class="bar-chart">'+products.map((p,i)=>'<div class="bar-column" tabindex="0" data-index="'+i+'"><span class="bar-count">'+formatCount(p.count)+'</span><div class="bar-track"><div class="bar-fill" style="height:'+Math.max(2,Math.round((Number(p.count)||0)/max*100))+'%"></div></div><span class="bar-label">'+escapeText(p.name)+'</span></div>').join('')+'</div>';
+  table.innerHTML=products.flatMap(p=>(p.recipients||[]).map(r=>'<tr><td>'+escapeText(p.name)+'</td><td>'+escapeText(r.party)+'</td><td>'+formatCount(r.count)+'</td><td>LKR '+formatCount(r.sales)+'</td></tr>')).join('')||'<tr><td colspan="4">No recipient records available.</td></tr>';
+  chart.querySelectorAll('.bar-column').forEach(el=>{const product=products[Number(el.dataset.index)];el.addEventListener('mouseenter',()=>showPacks(product,el));el.addEventListener('focus',()=>showPacks(product,el));el.addEventListener('mouseleave',hidePacks);el.addEventListener('blur',hidePacks)})}
+ modal.classList.remove('hidden');tip.style.display='none';pinned=true}
+const closeButton=document.getElementById('district-modal-close');if(closeButton)closeButton.addEventListener('click',closeDistrict);
+const districtModal=document.getElementById('district-modal');if(districtModal)districtModal.addEventListener('click',e=>{if(e.target===districtModal)closeDistrict()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDistrict()});
 paths.forEach(p=>{p.addEventListener('mouseenter',e=>{if(!pinned)show(p.dataset.key,e.clientX,e.clientY)});
  p.addEventListener('mousemove',e=>{if(!pinned)move(e.clientX,e.clientY)});p.addEventListener('mouseleave',hide);
  p.addEventListener('click',e=>{__CLICK_ACTION__});
  p.addEventListener('focus',()=>{if(!pinned)show(p.dataset.key)});p.addEventListener('blur',hide)});
 items.forEach(i=>{i.addEventListener('mouseenter',()=>show(i.dataset.key));i.addEventListener('mouseleave',hide)});
 </script>"""
-    detail_row = '<dt>Products, pack sizes, quantities and sold-to-parties</dt><dd class="detail" id="t-details"></dd>' if material_details else ""
+    detail_row = ""
+    modal_markup = ""
     if material_details:
-        aside_content = '<div class="district-panel"><h4 id="district-title">District material details</h4><div class="hint">Click a district on the map to view its materials, pack sizes, quantities, and sold-to-parties.</div><div class="district-empty" id="district-empty">Choose a district to see its distribution details.</div><div id="district-details"></div></div>'
-        click_action = "e.stopPropagation();const title=document.getElementById('district-title'),empty=document.getElementById('district-empty'),details=document.getElementById('district-details');title.textContent=p.dataset.name+' district';empty.style.display='none';details.textContent=p.dataset.details||'No product details';paths.forEach(x=>x.classList.toggle('on',x===p));svg.classList.add('hovering');svg.insertBefore(p,svg.querySelector('text'))"
+        aside_content = '<div class="district-legend"><strong>District material map</strong>Click a district to open its product categories, pack-size counts, recipients, and sales.</div>'
+        modal_markup = '''<div id="district-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="district-modal-title">
+<div class="modal-head"><div><p class="modal-kicker">District distribution details</p><h3 id="district-modal-title"></h3></div><button id="district-modal-close" class="modal-close" aria-label="Close district details">×</button></div>
+<div class="modal-grid">
+<section class="modal-panel"><h4>Main product categories</h4><p class="modal-hint">Categories are material names. Count is total invoiced quantity. Hover or focus a bar to inspect pack sizes.</p><div class="chart-scroll" id="product-bars"></div><div id="pack-tooltip"></div></section>
+<section class="modal-panel"><h4>Material recipients</h4><p class="modal-hint">Each row shows who received a material, the invoiced quantity, and net sales.</p><div class="recipient-scroll"><table class="recipient-table"><thead><tr><th>Material</th><th>Sold-to-party</th><th>Count</th><th>Sales</th></tr></thead><tbody id="recipient-rows"></tbody></table></div></section>
+</div></div>'''
+        click_action = "e.stopPropagation();paths.forEach(x=>x.classList.toggle('on',x===p));svg.classList.add('hovering');svg.insertBefore(p,svg.querySelector('text'));openDistrict(p.dataset.key,p.dataset.name)"
     else:
         aside_content = f'<h4>{html.escape(metric)}</h4><small>Hover a district to see details</small><div class="scale"></div><div class="ends"><small>Lower</small><small>Higher</small></div><ol>{"".join(rows)}</ol>'
         click_action = ""
-    page = page.replace("__METRIC__", html.escape(metric)).replace("__PATHS__", "".join(paths)).replace("__LABELS__", "".join(labels)).replace("__ROWS__", "".join(rows)).replace("__DETAIL_ROW__", detail_row).replace("__CLICK_ACTION__", click_action).replace("__ASIDE_CONTENT__", aside_content).replace("__PIN_INITIAL__", "true" if material_details else "false")
+    material_json = json.dumps(material_payload, ensure_ascii=False, separators=(",", ":"))
+    material_json = material_json.replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026")
+    page = (page.replace("__METRIC__", html.escape(metric)).replace("__PATHS__", "".join(paths))
+            .replace("__LABELS__", "".join(labels)).replace("__ROWS__", "".join(rows))
+            .replace("__DETAIL_ROW__", detail_row).replace("__CLICK_ACTION__", click_action)
+            .replace("__ASIDE_CONTENT__", aside_content).replace("__MODAL__", modal_markup)
+            .replace("__MATERIAL_DATA__", material_json).replace("__MATERIAL_MODE__", "true" if material_details else "false")
+            .replace("__PIN_INITIAL__", "true" if material_details else "false"))
     components.html(page, height=705, scrolling=False)
     unmatched = sorted(set(keyed.loc[~keyed["district_key"].isin(values), "Sales_District"].astype(str)) - {""})
     if unmatched:
@@ -892,7 +974,7 @@ elif page == "Dealer intelligence":
 elif page == "Material & pack size":
     kpis(filtered)
     st.subheader("District material distribution")
-    st.caption("Click a district to see its materials, pack sizes, invoiced quantities, and sold-to-parties on the right side of the map.")
+    st.caption("Click a district to open its product categories, pack-size counts, recipients, and sales.")
     district_map(filtered, "Invoiced quantity", material_details=True)
     line_chart(filtered, "Year", title="Yearly Net Sales Trend")
     left, right = st.columns(2)
