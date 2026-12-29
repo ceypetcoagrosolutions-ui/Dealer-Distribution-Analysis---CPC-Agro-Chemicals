@@ -301,10 +301,10 @@ def bar(df, category, metric="Net_Sales_LKR", title="", horizontal=False, color=
                  category_orders=category_orders,
                  labels={metric: "Net sales (LKR)" if metric == "Net_Sales_LKR" else metric.replace("_", " "), category: category.replace("_", " ")})
     fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3", height=330, margin=dict(l=10, r=15, t=52, b=35), showlegend=False,
-                      font=dict(family="DM Sans, sans-serif", color="#173a2a", size=13),
-                      title_font=dict(color="#173a2a", size=17),
-                      xaxis=dict(gridcolor="#cfddd1", linecolor="#607b67", tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), zerolinecolor="#9ab09e"),
-                      yaxis=dict(gridcolor="#cfddd1", linecolor="#607b67", tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), zerolinecolor="#9ab09e"))
+                      font=dict(family="DM Sans, sans-serif", color="#173a2a", size=15),
+                      title_font=dict(color="#173a2a", size=20),
+                      xaxis=dict(gridcolor="#cfddd1", linecolor="#607b67", tickfont=dict(color="#294b34", size=14), title_font=dict(color="#173a2a", size=15), zerolinecolor="#9ab09e"),
+                      yaxis=dict(gridcolor="#cfddd1", linecolor="#607b67", tickfont=dict(color="#294b34", size=14), title_font=dict(color="#173a2a", size=15), zerolinecolor="#9ab09e"))
     fig.update_traces(marker_line_width=0, hovertemplate="%{y}<br>LKR %{x:,.2f}<extra></extra>" if horizontal and metric == "Net_Sales_LKR" else None)
     if bar_width is not None:
         fig.update_traces(width=bar_width)
@@ -327,12 +327,12 @@ def horizontal_bar_chart(df, category, metric="Net_Sales_LKR", title=""):
                  color_discrete_sequence=[TEAL])
     fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3",
                       height=max(330, 42 * len(view) + 100), margin=dict(l=10, r=15, t=52, b=35), showlegend=False,
-                      font=dict(family="DM Sans, sans-serif", color="#173a2a", size=13),
-                      title_font=dict(color="#173a2a", size=17),
-                      xaxis=dict(title="Net sales (LKR)", gridcolor="#cfddd1", linecolor="#607b67", tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), zerolinecolor="#9ab09e"),
+                      font=dict(family="DM Sans, sans-serif", color="#173a2a", size=15),
+                      title_font=dict(color="#173a2a", size=20),
+                      xaxis=dict(title="Net sales (LKR)", gridcolor="#cfddd1", linecolor="#607b67", tickfont=dict(color="#294b34", size=14), title_font=dict(color="#173a2a", size=15), zerolinecolor="#9ab09e"),
                       yaxis=dict(title=category.replace("_", " "), categoryorder="array", categoryarray=ordered,
                                  autorange="reversed", gridcolor="#cfddd1", linecolor="#607b67",
-                                 tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), zerolinecolor="#9ab09e"),
+                                 tickfont=dict(color="#294b34", size=14), title_font=dict(color="#173a2a", size=15), zerolinecolor="#9ab09e"),
                       bargap=0.3)
     fig.update_traces(marker_line_width=0, hovertemplate="%{y}<br>LKR %{x:,.0f}<extra></extra>")
     st.plotly_chart(fig, use_container_width=True)
@@ -363,11 +363,11 @@ def monthly_performance(df, title, compare_years=False):
                   color_discrete_sequence=px.colors.qualitative.Safe)
     fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3",
                       height=max(360, 40 * len(periods) + 110), margin=dict(l=10, r=15, t=52, b=35),
-                      font=dict(family="DM Sans, sans-serif", color="#173a2a", size=13), title_font=dict(color="#173a2a", size=17),
-                      xaxis=dict(title="Net sales (LKR)", tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), gridcolor="#cfddd1"),
+                      font=dict(family="DM Sans, sans-serif", color="#173a2a", size=15), title_font=dict(color="#173a2a", size=20),
+                      xaxis=dict(title="Net sales (LKR)", tickfont=dict(color="#294b34", size=14), title_font=dict(color="#173a2a", size=15), gridcolor="#cfddd1"),
                       yaxis=dict(title="Month and year", categoryorder="array", categoryarray=periods, autorange="reversed",
-                                 tickfont=dict(color="#294b34", size=11), title_font=dict(color="#173a2a"), gridcolor="#cfddd1"),
-                      legend=dict(font=dict(color="#294b34"), title_font=dict(color="#173a2a")), bargap=0.3)
+                                 tickfont=dict(color="#294b34", size=13), title_font=dict(color="#173a2a", size=15), gridcolor="#cfddd1"),
+                      legend=dict(font=dict(color="#294b34", size=14), title_font=dict(color="#173a2a", size=15)), bargap=0.3)
     fig.update_traces(hovertemplate="%{y}<br>LKR %{x:,.0f}<extra></extra>")
     st.plotly_chart(fig, use_container_width=True)
 
@@ -385,16 +385,16 @@ def seasonal_comparison(df):
                  labels={"Season": "Season", "Season_Year": "Season-year", "Net_Sales_LKR": "Net sales (LKR)"},
                  color_discrete_sequence=px.colors.qualitative.Safe)
     fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3", height=340,
-                      margin=dict(l=10, r=15, t=52, b=35), font=dict(family="DM Sans, sans-serif", color="#173a2a", size=13),
-                      title_font=dict(color="#173a2a", size=17),
+                      margin=dict(l=10, r=15, t=52, b=35), font=dict(family="DM Sans, sans-serif", color="#173a2a", size=15),
+                      title_font=dict(color="#173a2a", size=20),
                       xaxis=dict(title="Season", type="category", categoryorder="array", categoryarray=season_order,
                                  tickmode="array", tickvals=season_order, ticktext=season_order,
-                                 tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), gridcolor="#cfddd1"),
-                      yaxis=dict(title="Net sales (LKR)", tickfont=dict(color="#294b34"),
-                                 title_font=dict(color="#173a2a"), gridcolor="#cfddd1"),
+                                 tickfont=dict(color="#294b34", size=14), title_font=dict(color="#173a2a", size=15), gridcolor="#cfddd1"),
+                      yaxis=dict(title="Net sales (LKR)", tickfont=dict(color="#294b34", size=14),
+                                 title_font=dict(color="#173a2a", size=15), gridcolor="#cfddd1"),
                       showlegend=True,
-                      legend=dict(title="Season-year", font=dict(color="#173a2a", size=12),
-                                  title_font=dict(color="#173a2a", size=12), bgcolor="rgba(243,247,243,0.9)"))
+                      legend=dict(title="Season-year", font=dict(color="#173a2a", size=14),
+                                  title_font=dict(color="#173a2a", size=15), bgcolor="rgba(243,247,243,0.9)"))
     fig.update_traces(hovertemplate="%{x}<br>%{fullData.name}<br>LKR %{y:,.0f}<extra></extra>")
     st.plotly_chart(fig, use_container_width=True)
 
@@ -423,7 +423,10 @@ def dealer_sales_explorer(rows, season_rows, selected):
 
     def style(fig, height=520):
         fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3", height=height,
-                          margin=dict(l=10, r=15, t=30, b=20), font=dict(family="DM Sans, sans-serif", color="#173a2a", size=13),
+                          margin=dict(l=10, r=15, t=45, b=35), font=dict(family="DM Sans, sans-serif", color="#173a2a", size=15),
+                          title_font=dict(color="#173a2a", size=20),
+                          xaxis=dict(tickfont=dict(color="#294b34", size=14), title_font=dict(color="#173a2a", size=15)),
+                          yaxis=dict(tickfont=dict(color="#294b34", size=14), title_font=dict(color="#173a2a", size=15)),
                           hoverlabel=dict(bgcolor="#ffffff", bordercolor="#d9363e", font_color="#173a2a"))
         st.plotly_chart(fig, use_container_width=True, theme=None)
 
@@ -1004,13 +1007,13 @@ elif page == "Dealer intelligence":
                           color_discrete_sequence=[TEAL, "#d9363e", "#ba8b23", "#6b4c9a"])
             fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3",
                               height=max(390, 46 * len(monthly_view) + 100), margin=dict(l=10, r=15, t=72, b=45),
-                              font=dict(family="DM Sans, sans-serif", color="#173a2a", size=13),
-                              title_font=dict(color="#173a2a", size=18),
-                              xaxis=dict(title="Net sales (LKR)", tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), gridcolor="#d5e2d7"),
+                              font=dict(family="DM Sans, sans-serif", color="#173a2a", size=15),
+                              title_font=dict(color="#173a2a", size=20),
+                              xaxis=dict(title="Net sales (LKR)", tickfont=dict(color="#294b34", size=14), title_font=dict(color="#173a2a", size=15), gridcolor="#d5e2d7"),
                               yaxis=dict(title="Month and year", categoryorder="array", categoryarray=monthly_view["Period"].tolist(),
-                                         autorange="reversed", tickfont=dict(color="#294b34", size=11), title_font=dict(color="#173a2a"), gridcolor="#d5e2d7"),
-                              legend=dict(title="Year", font=dict(color="#173a2a"), title_font=dict(color="#173a2a")), bargap=0.3)
-            fig.update_traces(textposition="outside", textfont=dict(color="#173a2a", size=12), cliponaxis=False,
+                                         autorange="reversed", tickfont=dict(color="#294b34", size=14), title_font=dict(color="#173a2a", size=15), gridcolor="#d5e2d7"),
+                              legend=dict(title="Year", font=dict(color="#173a2a", size=14), title_font=dict(color="#173a2a", size=15)), bargap=0.3)
+            fig.update_traces(textposition="outside", textfont=dict(color="#173a2a", size=14), cliponaxis=False,
                               hovertemplate="%{y}<br>Net sales: LKR %{x:,.0f}<extra>%{fullData.name}</extra>")
             st.plotly_chart(fig, use_container_width=True)
 
