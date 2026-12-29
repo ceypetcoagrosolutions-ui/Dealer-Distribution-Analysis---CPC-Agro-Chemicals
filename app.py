@@ -311,7 +311,7 @@ def bar(df, category, metric="Net_Sales_LKR", title="", horizontal=False, color=
     st.plotly_chart(fig, use_container_width=True)
 
 
-def line_chart(df, category, metric="Net_Sales_LKR", title=""):
+def horizontal_bar_chart(df, category, metric="Net_Sales_LKR", title=""):
     if df.empty:
         st.info("No records match these filters.")
         return
@@ -321,13 +321,20 @@ def line_chart(df, category, metric="Net_Sales_LKR", title=""):
     elif category == "Month":
         view["_order"] = view[category].map({name: i for i, name in enumerate(MONTHS)})
         view = view.sort_values("_order")
-    fig = px.line(view, x=category, y=metric, markers=True, title=title, labels={"Net_Sales_LKR": "Net sales (LKR)"}, color_discrete_sequence=[TEAL])
-    fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3", height=320, margin=dict(l=10, r=15, t=52, b=35), showlegend=False,
+    ordered = view[category].astype(str).tolist()
+    fig = px.bar(view, x=metric, y=category, orientation="h", title=title,
+                 category_orders={category: ordered}, labels={metric: "Net sales (LKR)"},
+                 color_discrete_sequence=[TEAL])
+    fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3",
+                      height=max(330, 42 * len(view) + 100), margin=dict(l=10, r=15, t=52, b=35), showlegend=False,
                       font=dict(family="DM Sans, sans-serif", color="#173a2a", size=13),
                       title_font=dict(color="#173a2a", size=17),
-                      xaxis=dict(gridcolor="#cfddd1", linecolor="#607b67", tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), zerolinecolor="#9ab09e"),
-                      yaxis=dict(gridcolor="#cfddd1", linecolor="#607b67", tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), zerolinecolor="#9ab09e"))
-    fig.update_traces(line=dict(color="#157a45", width=3), marker=dict(color="#d9363e", size=9))
+                      xaxis=dict(title="Net sales (LKR)", gridcolor="#cfddd1", linecolor="#607b67", tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), zerolinecolor="#9ab09e"),
+                      yaxis=dict(title=category.replace("_", " "), categoryorder="array", categoryarray=ordered,
+                                 autorange="reversed", gridcolor="#cfddd1", linecolor="#607b67",
+                                 tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), zerolinecolor="#9ab09e"),
+                      bargap=0.3)
+    fig.update_traces(marker_line_width=0, hovertemplate="%{y}<br>LKR %{x:,.0f}<extra></extra>")
     st.plotly_chart(fig, use_container_width=True)
 
 
@@ -350,19 +357,18 @@ def monthly_performance(df, title, compare_years=False):
     view = view.sort_values(["_year_order", "_month_order"])
     view["Period"] = view["Month"] + " " + view["Year"]
     periods = view["Period"].drop_duplicates().tolist()
-    fig = px.line(view, x="Period", y="Net_Sales_LKR", color="Year" if compare_years else None,
-                  category_orders={"Period": periods}, markers=True, title=title,
+    fig = px.bar(view, x="Net_Sales_LKR", y="Period", color="Year" if compare_years else None,
+                  orientation="h", barmode="group", category_orders={"Period": periods}, title=title,
                   labels={"Period": "Month and year", "Net_Sales_LKR": "Net sales (LKR)", "Year": "Year"},
                   color_discrete_sequence=px.colors.qualitative.Safe)
-    fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3", height=340,
-                      margin=dict(l=10, r=15, t=52, b=35), font=dict(family="DM Sans, sans-serif", color="#173a2a", size=13),
-                      title_font=dict(color="#173a2a", size=17),
-                      xaxis=dict(title="Month and year", type="category", categoryorder="array", categoryarray=periods,
-                                 tickmode="array", tickvals=periods, ticktext=periods, tickangle=-45,
-                                 tickfont=dict(color="#294b34", size=10), title_font=dict(color="#173a2a"), gridcolor="#cfddd1"),
-                      yaxis=dict(title="Net sales (LKR)", tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), gridcolor="#cfddd1"),
-                      legend=dict(font=dict(color="#294b34"), title_font=dict(color="#173a2a")))
-    fig.update_traces(line=dict(width=3), marker=dict(size=8), hovertemplate="%{x}<br>LKR %{y:,.0f}<extra></extra>")
+    fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3",
+                      height=max(360, 40 * len(periods) + 110), margin=dict(l=10, r=15, t=52, b=35),
+                      font=dict(family="DM Sans, sans-serif", color="#173a2a", size=13), title_font=dict(color="#173a2a", size=17),
+                      xaxis=dict(title="Net sales (LKR)", tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), gridcolor="#cfddd1"),
+                      yaxis=dict(title="Month and year", categoryorder="array", categoryarray=periods, autorange="reversed",
+                                 tickfont=dict(color="#294b34", size=11), title_font=dict(color="#173a2a"), gridcolor="#cfddd1"),
+                      legend=dict(font=dict(color="#294b34"), title_font=dict(color="#173a2a")), bargap=0.3)
+    fig.update_traces(hovertemplate="%{y}<br>LKR %{x:,.0f}<extra></extra>")
     st.plotly_chart(fig, use_container_width=True)
 
 
@@ -439,12 +445,17 @@ def dealer_sales_explorer(rows, season_rows, selected):
                 table = source.pivot_table(index=column, columns="Sold_to_Party", values="Total_Sales_LKR", aggfunc="sum", fill_value=0).sort_index()
                 table = table.reindex(columns=picked, fill_value=0)
                 trend = table.reset_index().melt(id_vars=column, var_name="Dealer", value_name="Total sales (LKR)")
-                fig = px.line(trend, x=column, y="Total sales (LKR)", color="Dealer", markers=True, line_shape="spline",
+                period_order = trend[column].astype(str).drop_duplicates().tolist()
+                trend[column] = trend[column].astype(str)
+                fig = px.bar(trend, x="Total sales (LKR)", y=column, color="Dealer", orientation="h", barmode="group",
+                              category_orders={column: period_order},
                               labels={column: period},
                               color_discrete_sequence=["#d9363e", "#157a45", "#1f6f9f", "#b7791f", "#6b4c9a", "#2b8a8a", "#8a5a3b", "#4d7c0f"])
-                fig.update_traces(line_width=3, marker_size=9, hovertemplate="LKR %{y:,.0f}")
-                fig.update_xaxes(type="category")
-                fig.update_layout(hovermode="x unified", legend=dict(orientation="h", y=-0.18, title_text=""))
+                fig.update_traces(hovertemplate="%{y}<br>LKR %{x:,.0f}<extra>%{fullData.name}</extra>")
+                fig.update_layout(hovermode="closest", bargap=0.28,
+                                  xaxis=dict(title="Total sales (LKR)"),
+                                  yaxis=dict(title=period, categoryorder="array", categoryarray=period_order, autorange="reversed"),
+                                  legend=dict(orientation="h", y=-0.18, title_text=""))
                 style(fig)
 
     totals = rows.fillna({"Region": "", "Sales_District": ""}).replace({"Region": {"": "No region"}, "Sales_District": {"": "No district"}})
@@ -857,7 +868,7 @@ elif page == "Seasonal analysis":
         st.warning("No seasonal records match the selected filters.")
     else:
         kpis(filtered)
-        line_chart(filtered, "Season_Year", title="Seasonal net sales trend")
+        horizontal_bar_chart(filtered, "Season_Year", title="Seasonal net sales trend")
         left, right = st.columns(2)
         with left:
             seasonal_comparison(filtered)
@@ -986,24 +997,21 @@ elif page == "Dealer intelligence":
             monthly_view["Point_Label"] = monthly_view.apply(
                 lambda row: f"{html.escape(str(row['Month']))}<br>{row['Net_Sales_LKR']:,.0f}", axis=1
             )
-            fig = px.line(monthly_view, x="Period", y="Net_Sales_LKR", color="Year", text="Point_Label", markers=True,
+            fig = px.bar(monthly_view, x="Net_Sales_LKR", y="Period", color="Year", text="Point_Label", orientation="h", barmode="group",
                           title=f"Monthly net sales trend · {dealer}",
                           labels={"Period": "Month and year", "Net_Sales_LKR": "Net sales (LKR)", "Year": "Year"},
                           category_orders={"Period": monthly_view["Period"].tolist()},
                           color_discrete_sequence=[TEAL, "#d9363e", "#ba8b23", "#6b4c9a"])
-            fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3", height=390,
-                              margin=dict(l=10, r=15, t=72, b=70),
+            fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3",
+                              height=max(390, 46 * len(monthly_view) + 100), margin=dict(l=10, r=15, t=72, b=45),
                               font=dict(family="DM Sans, sans-serif", color="#173a2a", size=13),
                               title_font=dict(color="#173a2a", size=18),
-                              xaxis=dict(title="Month and year", type="category", tickangle=-25,
-                                         tickfont=dict(color="#294b34", size=11), title_font=dict(color="#173a2a"),
-                                         categoryorder="array", categoryarray=monthly_view["Period"].tolist(), gridcolor="#d5e2d7"),
-                              yaxis=dict(title="Net sales (LKR)", tickfont=dict(color="#294b34"),
-                                         title_font=dict(color="#173a2a"), gridcolor="#d5e2d7"),
-                              legend=dict(title="Year", font=dict(color="#173a2a"), title_font=dict(color="#173a2a")))
-            fig.update_traces(mode="lines+markers+text", textposition="top center", textfont=dict(color="#173a2a", size=13),
-                              line=dict(width=3), marker=dict(size=11, line=dict(width=2, color="#ffffff")),
-                              cliponaxis=False, hovertemplate="%{x}<br>Net sales: LKR %{y:,.0f}<extra></extra>")
+                              xaxis=dict(title="Net sales (LKR)", tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), gridcolor="#d5e2d7"),
+                              yaxis=dict(title="Month and year", categoryorder="array", categoryarray=monthly_view["Period"].tolist(),
+                                         autorange="reversed", tickfont=dict(color="#294b34", size=11), title_font=dict(color="#173a2a"), gridcolor="#d5e2d7"),
+                              legend=dict(title="Year", font=dict(color="#173a2a"), title_font=dict(color="#173a2a")), bargap=0.3)
+            fig.update_traces(textposition="outside", textfont=dict(color="#173a2a", size=12), cliponaxis=False,
+                              hovertemplate="%{y}<br>Net sales: LKR %{x:,.0f}<extra>%{fullData.name}</extra>")
             st.plotly_chart(fig, use_container_width=True)
 
         st.subheader("Materials purchased by pack size")
@@ -1018,7 +1026,7 @@ elif page == "Material & pack size":
     st.subheader("District material distribution")
     st.caption("Click a district to open its product categories, pack-size counts, recipients, and sales.")
     district_map(filtered, "Invoiced quantity", material_details=True)
-    line_chart(filtered, "Year", title="Yearly Net Sales Trend")
+    horizontal_bar_chart(filtered, "Year", title="Yearly Net Sales Trend")
     left, right = st.columns(2)
     with left:
         bar(filtered, "Material_Name", title="Materials by Net Sales", horizontal=True)
@@ -1029,7 +1037,7 @@ elif page == "Material & pack size":
 
 else:
     kpis(filtered)
-    line_chart(filtered, "Year", title="Yearly Net Sales Trend")
+    horizontal_bar_chart(filtered, "Year", title="Yearly Net Sales Trend")
     metric = st.selectbox("Map metric", ["Net sales (LKR)", "Invoiced quantity", "Number of dealers", "Materials distributed", "Tax amount (LKR)"], key="geo_metric")
     district_map(filtered, metric)
     bar(filtered, "Region", title="Business Region Performance", horizontal=True)
