@@ -810,13 +810,10 @@ st.subheader(page_topics.get(page, page))
 
 if page == "Executive overview":
     kpis(filtered)
-    left, right = st.columns([1.35, 1])
-    with left:
-        bar(filtered, "Year", title="Yearly Net Sales")
-    with right:
-        monthly_rows = data[data["Record_Type"].astype(str).str.casefold().eq("monthly")]
-        trend_filters = {col: vals for col, vals in chosen.items() if col not in {"Month", "Season_Year"}}
-        monthly_performance(apply_filters(monthly_rows, trend_filters), "Monthly seasonal performance by year", compare_years=True)
+    bar(filtered, "Year", title="Yearly Net Sales")
+    monthly_rows = data[data["Record_Type"].astype(str).str.casefold().eq("monthly")]
+    trend_filters = {col: vals for col, vals in chosen.items() if col not in {"Month", "Season_Year"}}
+    monthly_performance(apply_filters(monthly_rows, trend_filters), "Monthly sales trend by year", compare_years=True)
     st.subheader("Sri Lanka Distribution Map")
     metric = st.selectbox("Map metric", ["Net sales (LKR)", "Invoiced quantity", "Number of dealers", "Materials distributed", "Tax amount (LKR)"], key="overview_metric")
     district_map(filtered, metric)
