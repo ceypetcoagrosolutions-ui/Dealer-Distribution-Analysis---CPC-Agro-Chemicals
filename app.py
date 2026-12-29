@@ -27,6 +27,7 @@ FIELDS = [
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 MAP_FILE = Path(__file__).parent / "sri-lanka-districts.geojson"
 LOGO_FILE = Path(__file__).parent / "ceypetco-logo.jpeg"
+PRODUCT_CATALOG_FILE = Path(__file__).parent / "product_catalog.json"
 NAVY = "#173a55"
 TEAL = "#299d90"
 
@@ -486,29 +487,39 @@ def district_map(df, metric, material_details=False):
     ).to_dict("index")
     material_payload = {}
     if material_details:
+        catalog = json.loads(PRODUCT_CATALOG_FILE.read_text(encoding="utf-8")) if PRODUCT_CATALOG_FILE.exists() else {}
+        category_order = ["Biopesticide", "Fungicide", "Insecticide", "Weedicide"]
         material_rows = keyed.copy()
-        for column in ["Material_Name", "Pack_Size", "Sold_to_Party"]:
+        for column in ["Material_Name", "Material_Code", "Pack_Size", "Sold_to_Party"]:
             material_rows[column] = material_rows[column].fillna("").astype(str).str.strip()
             material_rows.loc[material_rows[column].eq(""), column] = "Unspecified"
-        category_rows = material_rows.groupby(["district_key", "Material_Name"], as_index=False).agg(
+        material_rows["Product_Code_Key"] = material_rows["Material_Code"].str.upper().map(lambda code: re.sub(r"[^A-Z0-9]", "", code)[:5])
+        material_rows["Catalog_Product"] = material_rows["Product_Code_Key"].map(lambda code: catalog.get(code, {}).get("product_name"))
+        material_rows["Product_Category"] = material_rows["Product_Code_Key"].map(lambda code: catalog.get(code, {}).get("category"))
+        material_rows["Catalog_Product"] = material_rows["Catalog_Product"].fillna(material_rows["Material_Name"])
+        material_rows["Product_Category"] = material_rows["Product_Category"].fillna("Other / uncategorized")
+        if material_rows["Product_Category"].eq("Other / uncategorized").any():
+            category_order.append("Other / uncategorized")
+        category_rows = material_rows.groupby(["district_key", "Product_Category"], as_index=False).agg(
             Count=("Invoiced_Quantity", "sum"),
         )
-        pack_rows = material_rows.groupby(["district_key", "Material_Name", "Pack_Size"], as_index=False).agg(
+        pack_rows = material_rows.groupby(["district_key", "Product_Category", "Catalog_Product", "Pack_Size"], as_index=False).agg(
             Count=("Invoiced_Quantity", "sum"),
         )
         recipient_rows = material_rows.groupby(
-            ["district_key", "Material_Name", "Sold_to_Party"], as_index=False
+            ["district_key", "Product_Category", "Catalog_Product", "Sold_to_Party"], as_index=False
         ).agg(Count=("Invoiced_Quantity", "sum"), Sales=("Net_Sales_LKR", "sum"))
-        for key, categories in category_rows.groupby("district_key", sort=False):
+        for key in category_rows["district_key"].unique():
+            categories = category_rows[category_rows["district_key"].eq(key)].set_index("Product_Category")["Count"].to_dict()
             products = []
-            for row in categories.sort_values("Count", ascending=False).itertuples(index=False):
-                packs = pack_rows[(pack_rows["district_key"].eq(key)) & (pack_rows["Material_Name"].eq(row.Material_Name))]
-                recipients = recipient_rows[(recipient_rows["district_key"].eq(key)) & (recipient_rows["Material_Name"].eq(row.Material_Name))]
+            for category in category_order:
+                packs = pack_rows[(pack_rows["district_key"].eq(key)) & (pack_rows["Product_Category"].eq(category))]
+                recipients = recipient_rows[(recipient_rows["district_key"].eq(key)) & (recipient_rows["Product_Category"].eq(category))]
                 products.append({
-                    "name": row.Material_Name,
-                    "count": float(row.Count),
-                    "packs": [{"size": p.Pack_Size, "count": float(p.Count)} for p in packs.sort_values("Count", ascending=False).itertuples(index=False)],
-                    "recipients": [{"party": r.Sold_to_Party, "count": float(r.Count), "sales": float(r.Sales)} for r in recipients.sort_values("Sales", ascending=False).itertuples(index=False)],
+                    "name": category,
+                    "count": float(categories.get(category, 0)),
+                    "packs": [{"product": p.Catalog_Product, "size": p.Pack_Size, "count": float(p.Count)} for p in packs.sort_values("Count", ascending=False).itertuples(index=False)],
+                    "recipients": [{"product": r.Catalog_Product, "party": r.Sold_to_Party, "count": float(r.Count), "sales": float(r.Sales)} for r in recipients.sort_values("Sales", ascending=False).itertuples(index=False)],
                 })
             material_payload[str(key)] = products
 
@@ -665,7 +676,7 @@ function formatCount(value){return new Intl.NumberFormat('en',{maximumFractionDi
 function closeDistrict(){const modal=document.getElementById('district-modal');if(modal)modal.classList.add('hidden')}
 function showPacks(product,anchor){const target=document.getElementById('pack-tooltip');if(!target)return;
  const packs=product.packs||[];target.innerHTML='<strong>'+escapeText(product.name)+' · pack sizes</strong>'+
-  (packs.length?'<table class="mini-table"><thead><tr><th>Pack size</th><th>Count</th></tr></thead><tbody>'+packs.map(x=>'<tr><td>'+escapeText(x.size)+'</td><td>'+formatCount(x.count)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty-data">No pack-size records for this material.</div>');
+  (packs.length?'<table class="mini-table"><thead><tr><th>Product</th><th>Pack size</th><th>Count</th></tr></thead><tbody>'+packs.map(x=>'<tr><td>'+escapeText(x.product)+'</td><td>'+escapeText(x.size)+'</td><td>'+formatCount(x.count)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty-data">No pack-size records for this category in this district.</div>');
  const box=wrap.getBoundingClientRect(),r=anchor.getBoundingClientRect();let left=r.right-box.left+8,top=r.top-box.top;
  if(left+target.offsetWidth>box.width-8)left=Math.max(8,r.left-box.left-target.offsetWidth-8);
  if(top+target.offsetHeight>box.height-8)top=Math.max(8,box.height-target.offsetHeight-8);
@@ -677,7 +688,7 @@ function openDistrict(key,name){const modal=document.getElementById('district-mo
  if(!products.length){chart.innerHTML='<div class="empty-data">No material records match this district and the current filters.</div>';table.innerHTML='<tr><td colspan="4">No recipient records available.</td></tr>'}
  else{const max=Math.max(...products.map(x=>Number(x.count)||0),1);
   chart.innerHTML='<div class="bar-chart">'+products.map((p,i)=>'<div class="bar-column" tabindex="0" data-index="'+i+'"><span class="bar-count">'+formatCount(p.count)+'</span><div class="bar-track"><div class="bar-fill" style="height:'+Math.max(2,Math.round((Number(p.count)||0)/max*100))+'%"></div></div><span class="bar-label">'+escapeText(p.name)+'</span></div>').join('')+'</div>';
-  table.innerHTML=products.flatMap(p=>(p.recipients||[]).map(r=>'<tr><td>'+escapeText(p.name)+'</td><td>'+escapeText(r.party)+'</td><td>'+formatCount(r.count)+'</td><td>LKR '+formatCount(r.sales)+'</td></tr>')).join('')||'<tr><td colspan="4">No recipient records available.</td></tr>';
+  table.innerHTML=products.flatMap(p=>(p.recipients||[]).map(r=>'<tr><td>'+escapeText(r.product)+'</td><td>'+escapeText(r.party)+'</td><td>'+formatCount(r.count)+'</td><td>LKR '+formatCount(r.sales)+'</td></tr>')).join('')||'<tr><td colspan="4">No recipient records available.</td></tr>';
   chart.querySelectorAll('.bar-column').forEach(el=>{const product=products[Number(el.dataset.index)];el.addEventListener('mouseenter',()=>showPacks(product,el));el.addEventListener('focus',()=>showPacks(product,el));el.addEventListener('mouseleave',hidePacks);el.addEventListener('blur',hidePacks)})}
  modal.classList.remove('hidden');tip.style.display='none';pinned=true}
 const closeButton=document.getElementById('district-modal-close');if(closeButton)closeButton.addEventListener('click',closeDistrict);
@@ -696,7 +707,7 @@ items.forEach(i=>{i.addEventListener('mouseenter',()=>show(i.dataset.key));i.add
         modal_markup = '''<div id="district-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="district-modal-title">
 <div class="modal-head"><div><p class="modal-kicker">District distribution details</p><h3 id="district-modal-title"></h3></div><button id="district-modal-close" class="modal-close" aria-label="Close district details">×</button></div>
 <div class="modal-grid">
-<section class="modal-panel"><h4>Main product categories</h4><p class="modal-hint">Categories are material names. Count is total invoiced quantity. Hover or focus a bar to inspect pack sizes.</p><div class="chart-scroll" id="product-bars"></div><div id="pack-tooltip"></div></section>
+<section class="modal-panel"><h4>Main product categories</h4><p class="modal-hint">Categories follow the Product Details catalog. Count is total invoiced quantity. Hover or focus a bar to inspect every pack size.</p><div class="chart-scroll" id="product-bars"></div><div id="pack-tooltip"></div></section>
 <section class="modal-panel"><h4>Material recipients</h4><p class="modal-hint">Each row shows who received a material, the invoiced quantity, and net sales.</p><div class="recipient-scroll"><table class="recipient-table"><thead><tr><th>Material</th><th>Sold-to-party</th><th>Count</th><th>Sales</th></tr></thead><tbody id="recipient-rows"></tbody></table></div></section>
 </div></div>'''
         click_action = "e.stopPropagation();paths.forEach(x=>x.classList.toggle('on',x===p));svg.classList.add('hovering');svg.insertBefore(p,svg.querySelector('text'));openDistrict(p.dataset.key,p.dataset.name)"
