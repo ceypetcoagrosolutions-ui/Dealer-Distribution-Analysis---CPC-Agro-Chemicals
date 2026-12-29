@@ -983,12 +983,26 @@ elif page == "Dealer intelligence":
             monthly_view = monthly_rows.groupby(["Year", "Month", "_month_order"], as_index=False)["Net_Sales_LKR"].sum()
             monthly_view["Period"] = monthly_view["Month"].astype(str) + " " + monthly_view["Year"].astype(str)
             monthly_view = monthly_view.sort_values(["Year", "_month_order"])
-            monthly_view["Sales_Label"] = monthly_view["Net_Sales_LKR"].map(lambda value: f"{value:,.0f}")
-            fig = px.line(monthly_view, x="Period", y="Net_Sales_LKR", text="Sales_Label", markers=True, title=f"Net sales by month: {dealer}",
-                          labels={"Period": "Month", "Net_Sales_LKR": "Net sales (LKR)"}, color_discrete_sequence=[TEAL])
-            fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3", height=320,
-                              margin=dict(l=10, r=15, t=52, b=35), showlegend=False)
-            fig.update_traces(mode="lines+markers+text", textposition="top center", textfont=dict(color="#173a2a", size=10),
+            monthly_view["Point_Label"] = monthly_view.apply(
+                lambda row: f"{html.escape(str(row['Month']))}<br>{row['Net_Sales_LKR']:,.0f}", axis=1
+            )
+            fig = px.line(monthly_view, x="Period", y="Net_Sales_LKR", color="Year", text="Point_Label", markers=True,
+                          title=f"Monthly net sales trend · {dealer}",
+                          labels={"Period": "Month and year", "Net_Sales_LKR": "Net sales (LKR)", "Year": "Year"},
+                          category_orders={"Period": monthly_view["Period"].tolist()},
+                          color_discrete_sequence=[TEAL, "#d9363e", "#ba8b23", "#6b4c9a"])
+            fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3", height=390,
+                              margin=dict(l=10, r=15, t=72, b=70),
+                              font=dict(family="DM Sans, sans-serif", color="#173a2a", size=13),
+                              title_font=dict(color="#173a2a", size=18),
+                              xaxis=dict(title="Month and year", type="category", tickangle=-25,
+                                         tickfont=dict(color="#294b34", size=11), title_font=dict(color="#173a2a"),
+                                         categoryorder="array", categoryarray=monthly_view["Period"].tolist(), gridcolor="#d5e2d7"),
+                              yaxis=dict(title="Net sales (LKR)", tickfont=dict(color="#294b34"),
+                                         title_font=dict(color="#173a2a"), gridcolor="#d5e2d7"),
+                              legend=dict(title="Year", font=dict(color="#173a2a"), title_font=dict(color="#173a2a")))
+            fig.update_traces(mode="lines+markers+text", textposition="top center", textfont=dict(color="#173a2a", size=13),
+                              line=dict(width=3), marker=dict(size=11, line=dict(width=2, color="#ffffff")),
                               cliponaxis=False, hovertemplate="%{x}<br>Net sales: LKR %{y:,.0f}<extra></extra>")
             st.plotly_chart(fig, use_container_width=True)
 
