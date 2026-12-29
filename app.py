@@ -961,7 +961,7 @@ elif page == "Dealer intelligence":
         if yearly_rows.empty:
             st.info("No yearly records are available for this sold-to-party.")
         else:
-            bar(yearly_rows, "Year", title=f"Yearly net sales: {dealer}", bar_width=0.48)
+            bar(yearly_rows, "Year", title=f"Yearly net sales: {dealer}", color="#157a45", bar_width=0.48)
 
         seasonal_rows = data[data["Record_Type"].astype(str).str.casefold().eq("seasonal")]
         seasonal_rows = apply_filters(seasonal_rows, trend_filters)
@@ -969,7 +969,7 @@ elif page == "Dealer intelligence":
         if seasonal_rows.empty:
             st.info("No seasonal records are available for this sold-to-party.")
         else:
-            bar(seasonal_rows, "Season_Year", title=f"Seasonal net sales: {dealer}", bar_width=0.48)
+            bar(seasonal_rows, "Season_Year", title=f"Seasonal net sales: {dealer}", color="#d9363e", bar_width=0.48)
 
         monthly_rows = data[data["Record_Type"].astype(str).str.casefold().eq("monthly")]
         monthly_rows = apply_filters(monthly_rows, trend_filters)
@@ -983,10 +983,13 @@ elif page == "Dealer intelligence":
             monthly_view = monthly_rows.groupby(["Year", "Month", "_month_order"], as_index=False)["Net_Sales_LKR"].sum()
             monthly_view["Period"] = monthly_view["Month"].astype(str) + " " + monthly_view["Year"].astype(str)
             monthly_view = monthly_view.sort_values(["Year", "_month_order"])
-            fig = px.line(monthly_view, x="Period", y="Net_Sales_LKR", markers=True, title=f"Net sales by month: {dealer}",
+            monthly_view["Sales_Label"] = monthly_view["Net_Sales_LKR"].map(lambda value: f"{value:,.0f}")
+            fig = px.line(monthly_view, x="Period", y="Net_Sales_LKR", text="Sales_Label", markers=True, title=f"Net sales by month: {dealer}",
                           labels={"Period": "Month", "Net_Sales_LKR": "Net sales (LKR)"}, color_discrete_sequence=[TEAL])
             fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3", height=320,
                               margin=dict(l=10, r=15, t=52, b=35), showlegend=False)
+            fig.update_traces(mode="lines+markers+text", textposition="top center", textfont=dict(color="#173a2a", size=10),
+                              cliponaxis=False, hovertemplate="%{x}<br>Net sales: LKR %{y:,.0f}<extra></extra>")
             st.plotly_chart(fig, use_container_width=True)
 
         st.subheader("Materials purchased by pack size")
