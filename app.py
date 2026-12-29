@@ -506,7 +506,8 @@ def district_map(df, metric, material_details=False):
         pack_rows = material_rows.groupby(["district_key", "Product_Category", "Catalog_Product", "Pack_Size"], as_index=False).agg(
             Count=("Invoiced_Quantity", "sum"),
         )
-        recipient_rows = material_rows.groupby(
+        named_recipients = material_rows[material_rows["Sold_to_Party"].ne("Unspecified")]
+        recipient_rows = named_recipients.groupby(
             ["district_key", "Product_Category", "Catalog_Product", "Sold_to_Party"], as_index=False
         ).agg(Count=("Invoiced_Quantity", "sum"), Sales=("Net_Sales_LKR", "sum"))
         for key in category_rows["district_key"].unique():
@@ -685,6 +686,7 @@ let activePackIndex=null;
 function hidePacks(){const target=document.getElementById('pack-tooltip');if(target)target.style.display='none';activePackIndex=null}
 function openDistrict(key,name){const modal=document.getElementById('district-modal');if(!modal)return;
  const products=materialData[key]||[];document.getElementById('district-modal-title').textContent=name+' district';
+ document.getElementById('recipient-district').textContent='Recipients recorded in '+name+' district only.';
  const chart=document.getElementById('product-bars'),table=document.getElementById('recipient-rows');
  if(!products.length){chart.innerHTML='<div class="empty-data">No material records match this district and the current filters.</div>';table.innerHTML='<tr><td colspan="4">No recipient records available.</td></tr>'}
  else{const max=Math.max(...products.map(x=>Number(x.count)||0),1);
@@ -709,7 +711,7 @@ items.forEach(i=>{i.addEventListener('mouseenter',()=>show(i.dataset.key));i.add
 <div class="modal-head"><div><p class="modal-kicker">District distribution details</p><h3 id="district-modal-title"></h3></div><button id="district-modal-close" class="modal-close" aria-label="Close district details">×</button></div>
 <div class="modal-grid">
 <section class="modal-panel"><h4>Main product categories</h4><p class="modal-hint">Categories follow the Product Details catalog. Count is total invoiced quantity. Click a bar to inspect every pack size.</p><div class="chart-scroll" id="product-bars"></div><div id="pack-tooltip"></div></section>
-<section class="modal-panel"><h4>Material recipients</h4><p class="modal-hint">Each row shows who received a material, the invoiced quantity, and net sales.</p><div class="recipient-scroll"><table class="recipient-table"><thead><tr><th>Material</th><th>Sold-to-party</th><th>Count</th><th>Sales</th></tr></thead><tbody id="recipient-rows"></tbody></table></div></section>
+<section class="modal-panel"><h4>Material recipients</h4><p class="modal-hint" id="recipient-district">Recipients are filtered to the selected district.</p><div class="recipient-scroll"><table class="recipient-table"><thead><tr><th>Material</th><th>Sold-to-party</th><th>Count</th><th>Sales</th></tr></thead><tbody id="recipient-rows"></tbody></table></div></section>
 </div></div>'''
         click_action = "e.stopPropagation();paths.forEach(x=>x.classList.toggle('on',x===p));svg.classList.add('hovering');svg.insertBefore(p,svg.querySelector('text'));openDistrict(p.dataset.key,p.dataset.name)"
     else:
