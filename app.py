@@ -287,7 +287,7 @@ def aggregate(df, by: str, metric="Net_Sales_LKR", limit=None):
     return out.head(limit) if limit else out
 
 
-def bar(df, category, metric="Net_Sales_LKR", title="", horizontal=False, color="#157a45"):
+def bar(df, category, metric="Net_Sales_LKR", title="", horizontal=False, color="#157a45", bar_width=None):
     if df.empty:
         st.info("No records match these filters.")
         return
@@ -306,6 +306,8 @@ def bar(df, category, metric="Net_Sales_LKR", title="", horizontal=False, color=
                       xaxis=dict(gridcolor="#cfddd1", linecolor="#607b67", tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), zerolinecolor="#9ab09e"),
                       yaxis=dict(gridcolor="#cfddd1", linecolor="#607b67", tickfont=dict(color="#294b34"), title_font=dict(color="#173a2a"), zerolinecolor="#9ab09e"))
     fig.update_traces(marker_line_width=0, hovertemplate="%{y}<br>LKR %{x:,.2f}<extra></extra>" if horizontal and metric == "Net_Sales_LKR" else None)
+    if bar_width is not None:
+        fig.update_traces(width=bar_width)
     st.plotly_chart(fig, use_container_width=True)
 
 
@@ -959,7 +961,7 @@ elif page == "Dealer intelligence":
         if yearly_rows.empty:
             st.info("No yearly records are available for this sold-to-party.")
         else:
-            line_chart(yearly_rows, "Year", title=f"Yearly net sales: {dealer}")
+            bar(yearly_rows, "Year", title=f"Yearly net sales: {dealer}", bar_width=0.48)
 
         seasonal_rows = data[data["Record_Type"].astype(str).str.casefold().eq("seasonal")]
         seasonal_rows = apply_filters(seasonal_rows, trend_filters)
@@ -967,7 +969,7 @@ elif page == "Dealer intelligence":
         if seasonal_rows.empty:
             st.info("No seasonal records are available for this sold-to-party.")
         else:
-            line_chart(seasonal_rows, "Season_Year", title=f"Seasonal net sales: {dealer}")
+            bar(seasonal_rows, "Season_Year", title=f"Seasonal net sales: {dealer}", bar_width=0.48)
 
         monthly_rows = data[data["Record_Type"].astype(str).str.casefold().eq("monthly")]
         monthly_rows = apply_filters(monthly_rows, trend_filters)
@@ -975,12 +977,13 @@ elif page == "Dealer intelligence":
         if monthly_rows.empty:
             st.info("No monthly records are available for this sold-to-party.")
         else:
+            st.subheader("Monthly net sales trend")
             month_order = {month: i for i, month in enumerate(MONTHS)}
             monthly_rows = monthly_rows.assign(_month_order=monthly_rows["Month"].map(month_order))
             monthly_view = monthly_rows.groupby(["Year", "Month", "_month_order"], as_index=False)["Net_Sales_LKR"].sum()
             monthly_view["Period"] = monthly_view["Month"].astype(str) + " " + monthly_view["Year"].astype(str)
             monthly_view = monthly_view.sort_values(["Year", "_month_order"])
-            fig = px.line(monthly_view, x="Period", y="Net_Sales_LKR", markers=True, title=f"Monthly net sales: {dealer}",
+            fig = px.line(monthly_view, x="Period", y="Net_Sales_LKR", markers=True, title=f"Net sales by month: {dealer}",
                           labels={"Period": "Month", "Net_Sales_LKR": "Net sales (LKR)"}, color_discrete_sequence=[TEAL])
             fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3", height=320,
                               margin=dict(l=10, r=15, t=52, b=35), showlegend=False)
