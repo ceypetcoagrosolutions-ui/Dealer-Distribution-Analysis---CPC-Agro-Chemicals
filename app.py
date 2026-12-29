@@ -25,6 +25,7 @@ FIELDS = [
 ]
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 MAP_FILE = Path(__file__).parent / "sri-lanka-districts.geojson"
+LOGO_FILE = Path(__file__).parent / "ceypetco-logo.jpeg"
 NAVY = "#173a55"
 TEAL = "#299d90"
 
@@ -280,8 +281,13 @@ def bar(df, category, metric="Net_Sales_LKR", title="", horizontal=False, color=
         st.info("No records match these filters.")
         return
     view = aggregate(df, category, metric, 15 if horizontal else None)
+    category_orders = None
+    if category == "Year":
+        view = view.sort_values(category, key=lambda s: pd.to_numeric(s, errors="coerce"))
+        category_orders = {category: view[category].astype(str).tolist()}
     fig = px.bar(view, x=metric if horizontal else category, y=category if horizontal else metric,
                  orientation="h" if horizontal else "v", color_discrete_sequence=[color], title=title,
+                 category_orders=category_orders,
                  labels={metric: "Net sales (LKR)" if metric == "Net_Sales_LKR" else metric.replace("_", " "), category: category.replace("_", " ")})
     fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3", height=330, margin=dict(l=10, r=15, t=52, b=35), showlegend=False,
                       font=dict(family="DM Sans, sans-serif", color="#173a2a", size=13),
@@ -634,7 +640,8 @@ def apply_filters(df, filters):
     return out
 
 
-st.sidebar.markdown("## CPC Agro")
+if LOGO_FILE.exists():
+    st.sidebar.image(str(LOGO_FILE), width=160)
 st.sidebar.caption("DISTRIBUTION INTELLIGENCE - SRI LANKA")
 page = st.sidebar.radio("WORKSPACE", ["Executive overview", "Yearly analysis", "Seasonal analysis", "Monthly analysis", "Dealer intelligence", "Material & pack size", "Region intelligence"], label_visibility="collapsed")
 st.sidebar.divider()
@@ -687,7 +694,7 @@ if page == "Executive overview":
     kpis(filtered)
     left, right = st.columns([1.35, 1])
     with left:
-        line_chart(filtered, "Year", title="Yearly Net Sales")
+        bar(filtered, "Year", title="Yearly Net Sales")
     with right:
         monthly_rows = data[data["Record_Type"].astype(str).str.casefold().eq("monthly")]
         trend_filters = {col: vals for col, vals in chosen.items() if col not in {"Month", "Season_Year"}}
