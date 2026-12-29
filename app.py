@@ -1,5 +1,6 @@
 ﻿from __future__ import annotations
 
+import base64
 import csv
 import html
 import io
@@ -55,6 +56,8 @@ st.markdown("""
 .hero{position:relative;overflow:hidden;border-radius:20px;padding:34px 36px;margin:0 0 24px;border:1px solid #ffffff1a;
   background:repeating-radial-gradient(ellipse at 100% 120%,transparent 0 22px,#8fdc8a2b 22px 23px),linear-gradient(110deg,#0d4a31,#12663f)}
 .hero::before{content:"";position:absolute;left:0;top:28px;bottom:28px;width:5px;border-radius:0 5px 5px 0;background:var(--red)}
+.hero-copy{max-width:calc(100% - 150px)}
+.hero-logo{position:absolute;right:26px;top:50%;transform:translateY(-50%);width:118px;height:118px;object-fit:contain;border-radius:10px}
 .hero small{color:var(--sprout);font-weight:600;font-size:.75rem;letter-spacing:.06em}
 .stApp .hero h1{color:#fff;font:700 clamp(1.7rem,3vw,2.5rem)/1.1 var(--head);margin:.5rem 0;padding:0}
 .stApp .hero p{color:#d4e8da;margin:0;font-size:.95rem;max-width:62ch}
@@ -100,7 +103,7 @@ st.markdown("""
 
 /* Keyboard focus and small screens */
 .stApp button:focus-visible{outline:3px solid var(--sprout);outline-offset:2px}
-@media(max-width:900px){.kpi-grid,.kpi-grid.eight{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hero{padding:26px 22px}.stApp .kpi-value{font-size:16px}}
+@media(max-width:900px){.kpi-grid,.kpi-grid.eight{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hero{padding:26px 22px}.hero-copy{max-width:calc(100% - 86px)}.hero-logo{right:15px;width:68px;height:68px}.stApp .kpi-value{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.stApp *{transition:none!important}}
 /* Equal-height cards with red borders */
 .stApp .kpi-card,[data-testid="stMain"] [data-testid="stButton"] button{box-sizing:border-box;min-height:116px;height:auto;border:2px solid var(--red)}
@@ -640,8 +643,6 @@ def apply_filters(df, filters):
     return out
 
 
-if LOGO_FILE.exists():
-    st.sidebar.image(str(LOGO_FILE), width=160)
 st.sidebar.caption("DISTRIBUTION INTELLIGENCE - SRI LANKA")
 page = st.sidebar.radio("WORKSPACE", ["Executive overview", "Yearly analysis", "Seasonal analysis", "Monthly analysis", "Dealer intelligence", "Material & pack size", "Region intelligence"], label_visibility="collapsed")
 st.sidebar.divider()
@@ -678,7 +679,17 @@ if st.sidebar.button("Refresh Google Sheet", use_container_width=True):
 last_refresh = pd.Timestamp.now().strftime("%d %b %Y  %H:%M:%S")
 st.sidebar.caption(f"Auto refresh every 5 minutes. last page load {last_refresh}")
 
-st.markdown('<div class="hero"><small>SRI LANKA AGRO CHEMICALS</small><h1>Distribution &amp; sales intelligence</h1><p>Explore dealer distribution, material demand and commercial performance from the live CPC Agro Google Sheet.</p></div>', unsafe_allow_html=True)
+logo_html = ""
+if LOGO_FILE.exists():
+    logo_data = base64.b64encode(LOGO_FILE.read_bytes()).decode("ascii")
+    logo_html = f'<img class="hero-logo" src="data:image/jpeg;base64,{logo_data}" alt="Ceypetco Lanka Agro Solutions logo">'
+st.markdown(
+    '<div class="hero"><div class="hero-copy"><small>SRI LANKA AGRO CHEMICALS</small>'
+    '<h1>Distribution &amp; sales intelligence</h1>'
+    '<p>Explore dealer distribution, material demand and commercial performance from the live CPC Agro Google Sheet.</p>'
+    f'</div>{logo_html}</div>',
+    unsafe_allow_html=True,
+)
 page_topics = {
     "Executive overview": "All-Time Business Summary",
     "Yearly analysis": "Yearly Analysis",
