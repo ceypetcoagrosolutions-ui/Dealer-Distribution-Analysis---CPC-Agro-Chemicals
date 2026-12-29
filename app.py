@@ -611,7 +611,7 @@ li i{position:absolute;left:38px;bottom:3px;height:3px;border-radius:3px;max-wid
 .modal-kicker{margin:0 0 2px;color:#587062;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 #district-modal h3{margin:0;color:#143324;font:700 25px 'Bricolage Grotesque',sans-serif}
 .modal-close{width:38px;height:38px;border:0;border-radius:10px;background:#d9363e;color:#fff;font-size:23px;cursor:pointer}
-.modal-grid{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(360px,1.1fr);gap:14px;min-height:480px}
+.modal-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-height:0}
 .modal-panel{min-width:0;padding:16px;border:1px solid #d3e3d7;border-radius:13px;background:#fff;box-shadow:0 8px 24px -20px #000}
 .modal-panel h4{margin:0 0 5px;color:#173a2a;font:700 18px 'Bricolage Grotesque',sans-serif}
 .modal-hint{margin:0 0 12px;color:#587062;font-size:12px;line-height:1.45}
