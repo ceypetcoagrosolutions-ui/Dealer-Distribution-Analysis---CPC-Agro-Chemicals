@@ -188,6 +188,12 @@ def load_source() -> tuple[pd.DataFrame, str]:
             cells = [(raw[i].strip() if i < len(raw) else "") for i in range(len(header))]
             if not any(cells):
                 continue
+            record_type_index = header.index("Record_Type")
+            current_type = cells[record_type_index].strip().casefold()
+            previous_type = last[record_type_index].strip().casefold()
+            if current_type and previous_type and current_type != previous_type:
+                # Do not carry merged year/season/month or dealer fields across record-type sections.
+                last = [""] * len(header)
             for i in range(min(11, len(cells))):
                 if cells[i]:
                     last[i] = cells[i]
@@ -204,8 +210,9 @@ def load_source() -> tuple[pd.DataFrame, str]:
             df[col] = ""
     for col in ["Invoiced_Quantity", "Net_Sales_LKR", "Tax_Amount_LKR"]:
         df[col] = df[col].map(number)
+    df["Record_Type"] = df["Record_Type"].fillna("").astype(str).str.strip().str.casefold()
     df["Year"] = df["Year"].astype(str).str.strip()
-    seasonal = df["Record_Type"].astype(str).str.strip().str.casefold().eq("seasonal")
+    seasonal = df["Record_Type"].eq("seasonal")
     # Preserve seasonal sales whose source rows do not have season metadata.
     # In the current sheet this applies to 2025; labels must not be guessed.
     missing_season = seasonal & df["Season"].astype(str).str.strip().isin(["", "nan", "None"])
@@ -752,7 +759,11 @@ except Exception as exc:
     st.info("Confirm the sheet is shared with Anyone with the link as a Viewer, then reload this page.")
     st.stop()
 
-base = data[data["Record_Type"].str.casefold().eq("seasonal")] if page == "Seasonal analysis" else data[data["Record_Type"].str.casefold().eq("monthly")] if page == "Monthly analysis" else data[data["Record_Type"].str.casefold().eq("yearly")] if data["Record_Type"].str.casefold().eq("yearly").any() else data
+page_record_type = "seasonal" if page == "Seasonal analysis" else "monthly" if page == "Monthly analysis" else "yearly"
+base = data[data["Record_Type"].eq(page_record_type)].copy()
+if base.empty and page_record_type == "yearly":
+    st.warning("No yearly records are available in the Google Sheet. Yearly views will not fall back to monthly or seasonal records.")
+    st.stop()
 if page == "Seasonal analysis" and "Season_Year" in base:
     # Seasonal sheets often store the year only in labels such as "Yala 2025".
     missing_year = base["Year"].astype(str).str.strip().isin(["", "nan", "None"])
