@@ -59,8 +59,10 @@ st.markdown("""
 .hero{position:relative;overflow:hidden;border-radius:20px;padding:34px 36px;margin:0 0 24px;border:1px solid #ffffff1a;
   background:repeating-radial-gradient(ellipse at 100% 120%,transparent 0 22px,#8fdc8a2b 22px 23px),linear-gradient(110deg,#0d4a31,#12663f)}
 .hero::before{content:"";position:absolute;left:0;top:28px;bottom:28px;width:5px;border-radius:0 5px 5px 0;background:var(--red)}
-.hero-copy{max-width:calc(100% - 150px)}
-.hero-logo{position:absolute;right:26px;top:50%;transform:translateY(-50%);width:118px;height:118px;object-fit:contain;border-radius:10px}
+.hero-copy{max-width:calc(100% - 180px)}
+.hero-brand{position:absolute;right:34px;top:50%;transform:translateY(-50%);width:150px;height:150px;display:grid;place-items:center;border:1px solid #d7f0dd80;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffffff20,#0b3a28 72%);box-shadow:0 0 0 7px #8fdc8a18,0 14px 34px #03180f70,inset 0 0 24px #8fdc8a20}
+.hero-brand::before{content:"";position:absolute;inset:-9px;border:1px solid #8fdc8a75;border-top-color:var(--red);border-radius:50%;transform:rotate(-28deg)}
+.hero-logo{width:132px;height:132px;object-fit:contain;mix-blend-mode:screen;filter:drop-shadow(0 4px 8px #0008)}
 .hero small{color:var(--sprout);font-weight:600;font-size:.75rem;letter-spacing:.06em}
 .stApp .hero h1{color:#fff;font:700 clamp(1.7rem,3vw,2.5rem)/1.1 var(--head);margin:.5rem 0;padding:0}
 .stApp .hero p{color:#d4e8da;margin:0;font-size:.95rem;max-width:62ch}
@@ -106,7 +108,7 @@ st.markdown("""
 
 /* Keyboard focus and small screens */
 .stApp button:focus-visible{outline:3px solid var(--sprout);outline-offset:2px}
-@media(max-width:900px){.kpi-grid,.kpi-grid.eight{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hero{padding:26px 22px}.hero-copy{max-width:calc(100% - 86px)}.hero-logo{right:15px;width:68px;height:68px}.stApp .kpi-value{font-size:16px}}
+@media(max-width:900px){.kpi-grid,.kpi-grid.eight{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hero{padding:26px 22px}.hero-copy{max-width:calc(100% - 100px)}.hero-brand{right:18px;width:78px;height:78px}.hero-brand::before{inset:-5px}.hero-logo{width:68px;height:68px}.stApp .kpi-value{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.stApp *{transition:none!important}}
 /* Equal-height cards with red borders */
 .stApp .kpi-card,[data-testid="stMain"] [data-testid="stButton"] button{box-sizing:border-box;min-height:116px;height:auto;border:2px solid var(--red)}
@@ -875,7 +877,7 @@ st.sidebar.caption(f"Google Sheet sync every minute. Last page load {last_refres
 logo_html = ""
 if LOGO_FILE.exists():
     logo_data = base64.b64encode(LOGO_FILE.read_bytes()).decode("ascii")
-    logo_html = f'<img class="hero-logo" src="data:image/jpeg;base64,{logo_data}" alt="Ceypetco Lanka Agro Solutions logo">'
+    logo_html = f'<div class="hero-brand"><img class="hero-logo" src="data:image/jpeg;base64,{logo_data}" alt="Ceypetco Lanka Agro Solutions logo"></div>'
 st.markdown(
     '<div class="hero"><div class="hero-copy"><small>SRI LANKA AGRO CHEMICALS</small>'
     '<h1>Distribution &amp; sales intelligence</h1>'
