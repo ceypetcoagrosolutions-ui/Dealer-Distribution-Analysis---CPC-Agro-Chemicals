@@ -342,6 +342,45 @@ def bar(df, category, metric="Net_Sales_LKR", title="", horizontal=False, color=
     st.plotly_chart(fig, use_container_width=True)
 
 
+def line_chart(df, category, metric="Net_Sales_LKR", title="", color=TEAL):
+    if df.empty:
+        st.info("No records match these filters.")
+        return
+    view = aggregate(df, category, metric)
+    if category == "Year":
+        view = view.sort_values(category, key=lambda s: pd.to_numeric(s, errors="coerce"))
+    fig = px.line(
+        view,
+        x=category,
+        y=metric,
+        markers=True,
+        color_discrete_sequence=[color],
+        title=title,
+        labels={
+            metric: "Net sales (LKR)" if metric == "Net_Sales_LKR" else metric.replace("_", " "),
+            category: category.replace("_", " "),
+        },
+    )
+    fig.update_layout(
+        template="plotly_white",
+        paper_bgcolor="#f3f7f3",
+        plot_bgcolor="#f3f7f3",
+        height=330,
+        margin=dict(l=10, r=15, t=52, b=35),
+        showlegend=False,
+        font=dict(family="DM Sans, sans-serif", color="#173a2a", size=15),
+        title_font=dict(color="#173a2a", size=20),
+        xaxis=dict(title=category.replace("_", " "), tickfont=dict(color="#294b34", size=13), gridcolor="#cfddd1"),
+        yaxis=dict(title="Net sales (LKR)" if metric == "Net_Sales_LKR" else metric.replace("_", " "), tickfont=dict(color="#294b34", size=13), gridcolor="#cfddd1"),
+    )
+    fig.update_traces(
+        line=dict(width=3),
+        marker=dict(size=9),
+        hovertemplate="%{x}<br>LKR %{y:,.2f}<extra></extra>",
+    )
+    st.plotly_chart(fig, use_container_width=True)
+
+
 def horizontal_bar_chart(df, category, metric="Net_Sales_LKR", title=""):
     if df.empty:
         st.info("No records match these filters.")
@@ -857,7 +896,7 @@ st.subheader(page_topics.get(page, page))
 
 if page == "Executive overview":
     kpis(filtered)
-    bar(filtered, "Year", title="Yearly Net Sales")
+    line_chart(filtered, "Year", title="Yearly Net Sales")
     monthly_rows = data[data["Record_Type"].astype(str).str.casefold().eq("monthly")]
     trend_filters = {col: vals for col, vals in chosen.items() if col not in {"Month", "Season_Year"}}
     monthly_performance(apply_filters(monthly_rows, trend_filters), "Monthly sales trend by year", compare_years=True)
