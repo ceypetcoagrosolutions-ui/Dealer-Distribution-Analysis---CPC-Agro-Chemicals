@@ -2,6 +2,7 @@
 
 import base64
 import csv
+from concurrent.futures import ThreadPoolExecutor
 import html
 import io
 import json
@@ -158,7 +159,7 @@ def number(value) -> float:
         return 0.0
 
 
-@st.cache_data(ttl=60, show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False)
 def load_source() -> tuple[pd.DataFrame, str]:
     cache_bust = str(time.time_ns())
     no_cache_headers = {"Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache"}
@@ -174,7 +175,8 @@ def load_source() -> tuple[pd.DataFrame, str]:
         raise ValueError("Could not discover the workbook tabs. Confirm the Google Sheet is shared as a viewer.")
     result = []
     loaded_tabs = []
-    for sheet_name in sheet_names:
+
+    def fetch_tab(sheet_name):
         response = requests.get(
             GVIZ_URL,
             params={"tqx": "out:csv", "sheet": sheet_name, "_": cache_bust},
@@ -182,7 +184,13 @@ def load_source() -> tuple[pd.DataFrame, str]:
             headers=no_cache_headers,
         )
         response.raise_for_status()
-        text = response.content.decode("utf-8-sig", errors="replace")
+        return sheet_name, response.content.decode("utf-8-sig", errors="replace")
+
+    # Fetch independent tabs concurrently instead of waiting for each network request in turn.
+    with ThreadPoolExecutor(max_workers=min(8, len(sheet_names))) as pool:
+        tab_results = list(pool.map(fetch_tab, sheet_names))
+
+    for sheet_name, text in tab_results:
         rows = list(csv.reader(io.StringIO(text)))
         header_at = next((i for i, row in enumerate(rows) if "Record_Type" in row and "Net_Sales_LKR" in row), None)
         if header_at is None:
@@ -234,6 +242,18 @@ def load_source() -> tuple[pd.DataFrame, str]:
     )
     kinds = ", ".join(sorted(df["Record_Type"].dropna().astype(str).unique()))
     return df, f"{kinds} Â· tabs: {', '.join(loaded_tabs)}"
+
+
+@st.cache_data(show_spinner=False)
+def load_map_geo() -> dict:
+    return json.loads(MAP_FILE.read_text(encoding="utf-8-sig"))
+
+
+@st.cache_data(show_spinner=False)
+def load_product_catalog() -> dict:
+    if not PRODUCT_CATALOG_FILE.exists():
+        return {}
+    return json.loads(PRODUCT_CATALOG_FILE.read_text(encoding="utf-8"))
 
 
 def money(v) -> str:
@@ -509,7 +529,7 @@ def district_map(df, metric, material_details=False):
     if not MAP_FILE.exists():
         st.warning("The bundled Sri Lankan district boundary file is missing.")
         return
-    geo = json.loads(MAP_FILE.read_text(encoding="utf-8-sig"))
+    geo = load_map_geo()
     map_metric = {"Net sales (LKR)": "Net_Sales_LKR", "Invoiced quantity": "Invoiced_Quantity", "Number of dealers": "Sold_to_Party_ID", "Materials distributed": "Material_Code", "Tax amount (LKR)": "Tax_Amount_LKR"}[metric]
     # Spellings in the sheet that differ from the boundary file
     aliases = {"amapara": "ampara", "killinochchi": "kilinochchi"}
@@ -521,7 +541,7 @@ def district_map(df, metric, material_details=False):
     ).to_dict("index")
     material_payload = {}
     if material_details:
-        catalog = json.loads(PRODUCT_CATALOG_FILE.read_text(encoding="utf-8")) if PRODUCT_CATALOG_FILE.exists() else {}
+        catalog = load_product_catalog()
         category_order = ["Biopesticide", "Fungicide", "Insecticide", "Weedicide"]
         material_rows = keyed.copy()
         for column in ["Material_Name", "Material_Code", "Pack_Size", "Sold_to_Party"]:
@@ -778,7 +798,7 @@ page = st.sidebar.radio("WORKSPACE", ["Executive overview", "Yearly analysis", "
 st.sidebar.divider()
 st.sidebar.markdown("### Global filters")
 
-st_autorefresh(interval=60_000, key="google_sheet_refresh")
+st_autorefresh(interval=300_000, key="google_sheet_refresh")
 try:
     data, record_types = load_source()
 except Exception as exc:
