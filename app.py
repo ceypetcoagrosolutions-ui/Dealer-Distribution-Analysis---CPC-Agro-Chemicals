@@ -1080,10 +1080,46 @@ elif page == "Material & pack size":
                 st.dataframe(monthly_detail, hide_index=True, use_container_width=True)
 
 else:
-    kpis(filtered)
-    horizontal_bar_chart(filtered, "Year", title="Yearly Net Sales Trend")
-    metric = st.selectbox("Map metric", ["Net sales (LKR)", "Invoiced quantity", "Number of dealers", "Materials distributed", "Tax amount (LKR)"], key="geo_metric")
-    district_map(filtered, metric)
-    bar(filtered, "Region", title="Business Region Performance", horizontal=True)
-    st.subheader("Sales District Performance")
-    top_table(filtered, "Sales_District", 30)
+    yearly_tab, monthly_tab = st.tabs(["Yearly records", "Monthly records"])
+    with yearly_tab:
+        kpis(filtered)
+        horizontal_bar_chart(filtered, "Year", title="Yearly Net Sales Trend")
+        metric = st.selectbox("Map metric", ["Net sales (LKR)", "Invoiced quantity", "Number of dealers", "Materials distributed", "Tax amount (LKR)"], key="geo_metric")
+        district_map(filtered, metric)
+        bar(filtered, "Region", title="Business Region Performance", horizontal=True)
+        st.subheader("Sales District Performance")
+        top_table(filtered, "Sales_District", 30)
+
+    with monthly_tab:
+        monthly_regions = data[data["Record_Type"].astype(str).str.strip().str.casefold().eq("monthly")].copy()
+        temporal = {"Year", "Season", "Season_Year", "Month"}
+        monthly_filters = {col: values for col, values in chosen.items() if col not in temporal}
+        monthly_regions = apply_filters(monthly_regions, monthly_filters)
+        if monthly_regions.empty:
+            st.info("No monthly regional records match the current non-date filters.")
+        else:
+            years = sorted(monthly_regions["Year"].dropna().astype(str).unique(),
+                           key=lambda value: (not value.isdigit(), int(value) if value.isdigit() else value))
+            year_col, month_col = st.columns(2)
+            with year_col:
+                monthly_year = st.selectbox("Monthly record year", years, key="region_monthly_year")
+            year_rows = monthly_regions[monthly_regions["Year"].astype(str).eq(str(monthly_year))]
+            months = sorted(year_rows["Month"].dropna().astype(str).unique(),
+                            key=lambda value: MONTHS.index(value) if value in MONTHS else 99)
+            if not months:
+                st.info(f"No monthly regional records are available for {monthly_year}.")
+            else:
+                with month_col:
+                    monthly_month = st.selectbox("Month", months, index=len(months) - 1, key="region_monthly_month")
+                monthly_view = year_rows[year_rows["Month"].astype(str).eq(str(monthly_month))]
+                st.markdown(f"### {monthly_month} {monthly_year}")
+                kpis(monthly_view, key_prefix="region_monthly")
+                monthly_metric = st.selectbox(
+                    "Monthly map metric",
+                    ["Net sales (LKR)", "Invoiced quantity", "Number of dealers", "Materials distributed", "Tax amount (LKR)"],
+                    key="geo_monthly_metric",
+                )
+                district_map(monthly_view, monthly_metric)
+                bar(monthly_view, "Region", title="Monthly business region performance", horizontal=True)
+                st.subheader("Monthly sales district performance")
+                top_table(monthly_view, "Sales_District", 30)
