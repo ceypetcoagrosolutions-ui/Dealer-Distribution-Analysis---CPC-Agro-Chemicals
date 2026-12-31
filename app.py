@@ -1024,18 +1024,60 @@ elif page == "Dealer intelligence":
         st.dataframe(material_rows, hide_index=True, use_container_width=True)
 
 elif page == "Material & pack size":
-    kpis(filtered)
-    st.subheader("District material distribution")
-    st.caption("Click a district to open its product categories, pack-size counts, recipients, and sales.")
-    district_map(filtered, "Invoiced quantity", material_details=True)
-    horizontal_bar_chart(filtered, "Year", title="Yearly Net Sales Trend")
-    left, right = st.columns(2)
-    with left:
-        bar(filtered, "Material_Name", title="Materials by Net Sales", horizontal=True)
-    with right:
-        bar(filtered, "Pack_Size", title="Pack-Size Distribution")
-    st.subheader("Material Intelligence")
-    top_table(filtered, "Material_Name", 100)
+    yearly_tab, monthly_tab = st.tabs(["Yearly records", "Monthly records"])
+    with yearly_tab:
+        kpis(filtered)
+        st.subheader("District material distribution")
+        st.caption("Click a district to open its product categories, pack-size counts, recipients, and sales.")
+        district_map(filtered, "Invoiced quantity", material_details=True)
+        horizontal_bar_chart(filtered, "Year", title="Yearly Net Sales Trend")
+        left, right = st.columns(2)
+        with left:
+            bar(filtered, "Material_Name", title="Materials by Net Sales", horizontal=True)
+        with right:
+            bar(filtered, "Pack_Size", title="Pack-Size Distribution")
+        st.subheader("Material Intelligence")
+        top_table(filtered, "Material_Name", 100)
+
+    with monthly_tab:
+        monthly_material = data[data["Record_Type"].astype(str).str.strip().str.casefold().eq("monthly")].copy()
+        temporal = {"Year", "Season", "Season_Year", "Month"}
+        monthly_filters = {col: values for col, values in chosen.items() if col not in temporal}
+        monthly_material = apply_filters(monthly_material, monthly_filters)
+        if monthly_material.empty:
+            st.info("No monthly material records match the current non-date filters.")
+        else:
+            years = sorted(monthly_material["Year"].dropna().astype(str).unique(),
+                           key=lambda value: (not value.isdigit(), int(value) if value.isdigit() else value))
+            year_col, month_col = st.columns(2)
+            with year_col:
+                monthly_year = st.selectbox("Monthly record year", years, key="material_monthly_year")
+            year_rows = monthly_material[monthly_material["Year"].astype(str).eq(str(monthly_year))]
+            months = sorted(year_rows["Month"].dropna().astype(str).unique(),
+                            key=lambda value: MONTHS.index(value) if value in MONTHS else 99)
+            if not months:
+                st.info(f"No monthly material records are available for {monthly_year}.")
+            else:
+                with month_col:
+                    monthly_month = st.selectbox("Month", months, index=len(months) - 1, key="material_monthly_month")
+                monthly_view = year_rows[year_rows["Month"].astype(str).eq(str(monthly_month))]
+                st.markdown(f"### {monthly_month} {monthly_year}")
+                kpis(monthly_view, key_prefix="material_monthly")
+                st.subheader("District material distribution · monthly records")
+                st.caption("Click a district to inspect monthly product categories, pack sizes, recipients, and sales.")
+                district_map(monthly_view, "Invoiced quantity", material_details=True)
+                material_left, material_right = st.columns(2)
+                with material_left:
+                    bar(monthly_view, "Material_Name", title="Monthly materials by net sales", horizontal=True)
+                with material_right:
+                    bar(monthly_view, "Pack_Size", title="Monthly pack-size distribution")
+                st.subheader("Monthly material and pack-size records")
+                monthly_detail = monthly_view.groupby(["Material_Code", "Material_Name", "Pack_Size"], as_index=False).agg(
+                    Purchase_Count=("Material_Code", "size"),
+                    Invoiced_Quantity=("Invoiced_Quantity", "sum"),
+                    Net_Sales_LKR=("Net_Sales_LKR", "sum"),
+                ).sort_values("Net_Sales_LKR", ascending=False)
+                st.dataframe(monthly_detail, hide_index=True, use_container_width=True)
 
 else:
     kpis(filtered)
