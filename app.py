@@ -833,6 +833,7 @@ if page == "Executive overview":
     st.subheader("Sri Lanka Distribution Map")
     metric = st.selectbox("Map metric", ["Net sales (LKR)", "Invoiced quantity", "Number of dealers", "Materials distributed", "Tax amount (LKR)"], key="overview_metric")
     district_map(filtered, metric)
+    st.subheader("Top 10 Sold-to-Parties")
     st.subheader("Stockist List")
     stockist_rows = filtered[filtered["Sold_to_Party_Type"].astype(str).str.strip().str.casefold().eq("stockist")]
     stockists = sorted(
@@ -844,7 +845,6 @@ if page == "Executive overview":
         st.markdown(f'<div class="detail-panel"><div class="detail-count">{len(stockists):,} listed</div><ul class="detail-list">{items}</ul></div>', unsafe_allow_html=True)
     else:
         st.info("No stockists are available for the selected filters.")
-    st.subheader("Top 10 Sold-to-Parties")
     party_types = sorted(filtered["Sold_to_Party_Type"].dropna().astype(str).unique())
     if party_types:
         for party_type in party_types:
