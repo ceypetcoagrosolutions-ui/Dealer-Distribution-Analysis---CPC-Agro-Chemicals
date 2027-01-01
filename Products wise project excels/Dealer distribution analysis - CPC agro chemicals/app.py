@@ -2,13 +2,11 @@
 
 import base64
 import csv
-from concurrent.futures import ThreadPoolExecutor
 import html
 import io
 import json
 import math
 import re
-import time
 from pathlib import Path
 
 import pandas as pd
@@ -59,10 +57,8 @@ st.markdown("""
 .hero{position:relative;overflow:hidden;border-radius:20px;padding:34px 36px;margin:0 0 24px;border:1px solid #ffffff1a;
   background:repeating-radial-gradient(ellipse at 100% 120%,transparent 0 22px,#8fdc8a2b 22px 23px),linear-gradient(110deg,#0d4a31,#12663f)}
 .hero::before{content:"";position:absolute;left:0;top:28px;bottom:28px;width:5px;border-radius:0 5px 5px 0;background:var(--red)}
-.hero-copy{max-width:calc(100% - 180px)}
-.hero-brand{position:absolute;right:34px;top:50%;transform:translateY(-50%);width:150px;height:150px;display:grid;place-items:center;border:1px solid #d7f0dd80;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffffff20,#0b3a28 72%);box-shadow:0 0 0 7px #8fdc8a18,0 14px 34px #03180f70,inset 0 0 24px #8fdc8a20}
-.hero-brand::before{content:"";position:absolute;inset:-9px;border:1px solid #8fdc8a75;border-top-color:var(--red);border-radius:50%;transform:rotate(-28deg)}
-.hero-logo{width:132px;height:132px;object-fit:contain;mix-blend-mode:screen;filter:drop-shadow(0 4px 8px #0008)}
+.hero-copy{max-width:calc(100% - 150px)}
+.hero-logo{position:absolute;right:26px;top:50%;transform:translateY(-50%);width:118px;height:118px;object-fit:contain;border-radius:10px}
 .hero small{color:var(--sprout);font-weight:600;font-size:.75rem;letter-spacing:.06em}
 .stApp .hero h1{color:#fff;font:700 clamp(1.7rem,3vw,2.5rem)/1.1 var(--head);margin:.5rem 0;padding:0}
 .stApp .hero p{color:#d4e8da;margin:0;font-size:.95rem;max-width:62ch}
@@ -108,7 +104,7 @@ st.markdown("""
 
 /* Keyboard focus and small screens */
 .stApp button:focus-visible{outline:3px solid var(--sprout);outline-offset:2px}
-@media(max-width:900px){.kpi-grid,.kpi-grid.eight{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hero{padding:26px 22px}.hero-copy{max-width:calc(100% - 100px)}.hero-brand{right:18px;width:78px;height:78px}.hero-brand::before{inset:-5px}.hero-logo{width:68px;height:68px}.stApp .kpi-value{font-size:16px}}
+@media(max-width:900px){.kpi-grid,.kpi-grid.eight{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hero{padding:26px 22px}.hero-copy{max-width:calc(100% - 86px)}.hero-logo{right:15px;width:68px;height:68px}.stApp .kpi-value{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.stApp *{transition:none!important}}
 /* Equal-height cards with red borders */
 .stApp .kpi-card,[data-testid="stMain"] [data-testid="stButton"] button{box-sizing:border-box;min-height:116px;height:auto;border:2px solid var(--red)}
@@ -163,12 +159,7 @@ def number(value) -> float:
 
 @st.cache_data(ttl=300, show_spinner=False)
 def load_source() -> tuple[pd.DataFrame, str]:
-    cache_bust = str(time.time_ns())
-    no_cache_headers = {"Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache"}
-    workbook = requests.get(
-        f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/edit",
-        params={"_": cache_bust}, headers=no_cache_headers, timeout=40,
-    )
+    workbook = requests.get(f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/edit", timeout=40)
     workbook.raise_for_status()
     sheet_names = list(dict.fromkeys(html.unescape(name).strip() for name in re.findall(
         r'<div\b[^>]*class="[^"]*\bdocs-sheet-tab-caption\b[^"]*"[^>]*>([^<]*)</div>', workbook.text
@@ -177,22 +168,15 @@ def load_source() -> tuple[pd.DataFrame, str]:
         raise ValueError("Could not discover the workbook tabs. Confirm the Google Sheet is shared as a viewer.")
     result = []
     loaded_tabs = []
-
-    def fetch_tab(sheet_name):
+    for sheet_name in sheet_names:
         response = requests.get(
             GVIZ_URL,
-            params={"tqx": "out:csv", "sheet": sheet_name, "_": cache_bust},
+            params={"tqx": "out:csv", "sheet": sheet_name},
             timeout=40,
-            headers=no_cache_headers,
+            headers={"Cache-Control": "no-cache"},
         )
         response.raise_for_status()
-        return sheet_name, response.content.decode("utf-8-sig", errors="replace")
-
-    # Fetch independent tabs concurrently instead of waiting for each network request in turn.
-    with ThreadPoolExecutor(max_workers=min(8, len(sheet_names))) as pool:
-        tab_results = list(pool.map(fetch_tab, sheet_names))
-
-    for sheet_name, text in tab_results:
+        text = response.content.decode("utf-8-sig", errors="replace")
         rows = list(csv.reader(io.StringIO(text)))
         header_at = next((i for i, row in enumerate(rows) if "Record_Type" in row and "Net_Sales_LKR" in row), None)
         if header_at is None:
@@ -214,12 +198,7 @@ def load_source() -> tuple[pd.DataFrame, str]:
                 if cells[i]:
                     last[i] = cells[i]
             item = {key: (cells[header.index(key)] or last[header.index(key)]) if header.index(key) < 11 else cells[header.index(key)] for key in FIELDS if key in header}
-            # Keep financial rows even when the sheet leaves a material or dealer ID blank.
-            # Requiring both IDs here silently drops valid sales and tax from dashboard totals.
-            if not any(item.get(key) for key in (
-                "Material_Code", "Sold_to_Party_ID", "Invoiced_Quantity",
-                "Net_Sales_LKR", "Tax_Amount_LKR",
-            )):
+            if not item.get("Material_Code") or not item.get("Sold_to_Party_ID"):
                 continue
             item["_source_sheet"] = sheet_name
             result.append(item)
@@ -246,20 +225,8 @@ def load_source() -> tuple[pd.DataFrame, str]:
     return df, f"{kinds} Â· tabs: {', '.join(loaded_tabs)}"
 
 
-@st.cache_data(show_spinner=False)
-def load_map_geo() -> dict:
-    return json.loads(MAP_FILE.read_text(encoding="utf-8-sig"))
-
-
-@st.cache_data(show_spinner=False)
-def load_product_catalog() -> dict:
-    if not PRODUCT_CATALOG_FILE.exists():
-        return {}
-    return json.loads(PRODUCT_CATALOG_FILE.read_text(encoding="utf-8"))
-
-
 def money(v) -> str:
-    return f"LKR {float(v or 0):,.2f}"
+    return f"LKR {float(v or 0):,.0f}"
 
 
 def quantity(v) -> str:
@@ -344,45 +311,6 @@ def bar(df, category, metric="Net_Sales_LKR", title="", horizontal=False, color=
     st.plotly_chart(fig, use_container_width=True)
 
 
-def line_chart(df, category, metric="Net_Sales_LKR", title="", color=TEAL):
-    if df.empty:
-        st.info("No records match these filters.")
-        return
-    view = aggregate(df, category, metric)
-    if category == "Year":
-        view = view.sort_values(category, key=lambda s: pd.to_numeric(s, errors="coerce"))
-    fig = px.line(
-        view,
-        x=category,
-        y=metric,
-        markers=True,
-        color_discrete_sequence=[color],
-        title=title,
-        labels={
-            metric: "Net sales (LKR)" if metric == "Net_Sales_LKR" else metric.replace("_", " "),
-            category: category.replace("_", " "),
-        },
-    )
-    fig.update_layout(
-        template="plotly_white",
-        paper_bgcolor="#f3f7f3",
-        plot_bgcolor="#f3f7f3",
-        height=330,
-        margin=dict(l=10, r=15, t=52, b=35),
-        showlegend=False,
-        font=dict(family="DM Sans, sans-serif", color="#173a2a", size=15),
-        title_font=dict(color="#173a2a", size=20),
-        xaxis=dict(title=category.replace("_", " "), tickfont=dict(color="#294b34", size=13), gridcolor="#cfddd1"),
-        yaxis=dict(title="Net sales (LKR)" if metric == "Net_Sales_LKR" else metric.replace("_", " "), tickfont=dict(color="#294b34", size=13), gridcolor="#cfddd1"),
-    )
-    fig.update_traces(
-        line=dict(width=3),
-        marker=dict(size=9),
-        hovertemplate="%{x}<br>LKR %{y:,.2f}<extra></extra>",
-    )
-    st.plotly_chart(fig, use_container_width=True)
-
-
 def horizontal_bar_chart(df, category, metric="Net_Sales_LKR", title=""):
     if df.empty:
         st.info("No records match these filters.")
@@ -406,7 +334,7 @@ def horizontal_bar_chart(df, category, metric="Net_Sales_LKR", title=""):
                                  autorange="reversed", gridcolor="#cfddd1", linecolor="#607b67",
                                  tickfont=dict(color="#294b34", size=14), title_font=dict(color="#173a2a", size=15), zerolinecolor="#9ab09e"),
                       bargap=0.3)
-    fig.update_traces(marker_line_width=0, hovertemplate="%{y}<br>LKR %{x:,.2f}<extra></extra>")
+    fig.update_traces(marker_line_width=0, hovertemplate="%{y}<br>LKR %{x:,.0f}<extra></extra>")
     st.plotly_chart(fig, use_container_width=True)
 
 
@@ -440,7 +368,7 @@ def monthly_performance(df, title, compare_years=False):
                       yaxis=dict(title="Month and year", categoryorder="array", categoryarray=periods, autorange="reversed",
                                  tickfont=dict(color="#294b34", size=13), title_font=dict(color="#173a2a", size=15), gridcolor="#cfddd1"),
                       legend=dict(font=dict(color="#294b34", size=14), title_font=dict(color="#173a2a", size=15)), bargap=0.3)
-    fig.update_traces(hovertemplate="%{y}<br>LKR %{x:,.2f}<extra></extra>")
+    fig.update_traces(hovertemplate="%{y}<br>LKR %{x:,.0f}<extra></extra>")
     st.plotly_chart(fig, use_container_width=True)
 
 
@@ -467,7 +395,7 @@ def seasonal_comparison(df):
                       showlegend=True,
                       legend=dict(title="Season-year", font=dict(color="#173a2a", size=14),
                                   title_font=dict(color="#173a2a", size=15), bgcolor="rgba(243,247,243,0.9)"))
-    fig.update_traces(hovertemplate="%{x}<br>%{fullData.name}<br>LKR %{y:,.2f}<extra></extra>")
+    fig.update_traces(hovertemplate="%{x}<br>%{fullData.name}<br>LKR %{y:,.0f}<extra></extra>")
     st.plotly_chart(fig, use_container_width=True)
 
 
@@ -484,7 +412,7 @@ def top_table(df, category, limit=10):
     view["Sales contribution"] = (view["Net_Sales_LKR"] / max(df["Net_Sales_LKR"].sum(), 1) * 100).map(lambda n: f"{n:.1f}%")
     display = view.rename(columns={category: category.replace("_", " "), "Net_Sales_LKR": "Net sales (LKR)"})
     styled = display.style.set_properties(**{"background-color": "#edf4ee", "color": "#173a2a", "border-color": "#d2e1d5"}).set_table_styles([{"selector": "th", "props": [("background-color", "#d8e8db"), ("color", "#173a2a"), ("border-color", "#a8c2ae")] }])
-    styled = styled.format({"Net sales (LKR)": "{:,.2f}", "Invoiced_Quantity": "{:,.0f}"})
+    styled = styled.format({c: "{:,.0f}" for c in ["Net sales (LKR)", "Invoiced_Quantity"]})
     st.dataframe(styled, hide_index=True, use_container_width=True)
 
 
@@ -526,7 +454,7 @@ def dealer_sales_explorer(rows, season_rows, selected):
                               category_orders={column: period_order},
                               labels={column: period},
                               color_discrete_sequence=["#d9363e", "#157a45", "#1f6f9f", "#b7791f", "#6b4c9a", "#2b8a8a", "#8a5a3b", "#4d7c0f"])
-                fig.update_traces(hovertemplate="%{y}<br>LKR %{x:,.2f}<extra>%{fullData.name}</extra>")
+                fig.update_traces(hovertemplate="%{y}<br>LKR %{x:,.0f}<extra>%{fullData.name}</extra>")
                 fig.update_layout(hovermode="closest", bargap=0.28,
                                   xaxis=dict(title="Total sales (LKR)"),
                                   yaxis=dict(title=period, categoryorder="array", categoryarray=period_order, autorange="reversed"),
@@ -570,7 +498,7 @@ def district_map(df, metric, material_details=False):
     if not MAP_FILE.exists():
         st.warning("The bundled Sri Lankan district boundary file is missing.")
         return
-    geo = load_map_geo()
+    geo = json.loads(MAP_FILE.read_text(encoding="utf-8-sig"))
     map_metric = {"Net sales (LKR)": "Net_Sales_LKR", "Invoiced quantity": "Invoiced_Quantity", "Number of dealers": "Sold_to_Party_ID", "Materials distributed": "Material_Code", "Tax amount (LKR)": "Tax_Amount_LKR"}[metric]
     # Spellings in the sheet that differ from the boundary file
     aliases = {"amapara": "ampara", "killinochchi": "kilinochchi"}
@@ -582,7 +510,7 @@ def district_map(df, metric, material_details=False):
     ).to_dict("index")
     material_payload = {}
     if material_details:
-        catalog = load_product_catalog()
+        catalog = json.loads(PRODUCT_CATALOG_FILE.read_text(encoding="utf-8")) if PRODUCT_CATALOG_FILE.exists() else {}
         category_order = ["Biopesticide", "Fungicide", "Insecticide", "Weedicide"]
         material_rows = keyed.copy()
         for column in ["Material_Name", "Material_Code", "Pack_Size", "Sold_to_Party"]:
@@ -723,10 +651,10 @@ li i{position:absolute;left:38px;bottom:3px;height:3px;border-radius:3px;max-wid
 .modal-panel h4{margin:0 0 5px;color:#173a2a;font:700 18px 'Bricolage Grotesque',sans-serif}
 .modal-hint{margin:0 0 12px;color:#587062;font-size:12px;line-height:1.45}
 .chart-scroll{overflow-x:auto;padding:12px 0 2px}
-.bar-chart{display:flex;align-items:flex-end;gap:clamp(10px,2vw,24px);width:100%;min-width:0;height:300px;padding:0 6px;box-sizing:border-box}
-.bar-column{position:relative;display:flex;flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;outline:none}
+.bar-chart{display:flex;align-items:flex-end;gap:10px;width:max-content;min-width:100%;height:300px;padding:0 6px}
+.bar-column{position:relative;display:flex;flex:0 0 62px;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;outline:none}
 .bar-count{height:22px;color:#173a2a;font-size:11px;font-weight:700;white-space:nowrap}
-.bar-track{display:flex;align-items:flex-end;width:min(100%,88px);height:215px;border-bottom:1px solid #a8c2ae;background:linear-gradient(#f7faf7,#eef5ef);border-radius:5px 5px 0 0}
+.bar-track{display:flex;align-items:flex-end;width:38px;height:215px;border-bottom:1px solid #a8c2ae;background:linear-gradient(#f7faf7,#eef5ef);border-radius:5px 5px 0 0}
 .bar-fill{width:100%;min-height:2px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#56b46b,#157a45);transition:filter .15s,transform .15s}
 .bar-column:hover .bar-fill,.bar-column:focus .bar-fill{filter:brightness(1.12);transform:scaleX(1.08)}
 .bar-label{width:62px;margin-top:7px;color:#294b34;font-size:10px;line-height:1.25;text-align:center;overflow-wrap:anywhere}
@@ -872,12 +800,12 @@ if st.sidebar.button("Refresh Google Sheet", use_container_width=True):
     load_source.clear()
     st.rerun()
 last_refresh = pd.Timestamp.now().strftime("%d %b %Y  %H:%M:%S")
-st.sidebar.caption(f"Google Sheet sync every minute. Last page load {last_refresh}")
+st.sidebar.caption(f"Auto refresh every 5 minutes. last page load {last_refresh}")
 
 logo_html = ""
 if LOGO_FILE.exists():
     logo_data = base64.b64encode(LOGO_FILE.read_bytes()).decode("ascii")
-    logo_html = f'<div class="hero-brand"><img class="hero-logo" src="data:image/jpeg;base64,{logo_data}" alt="Ceypetco Lanka Agro Solutions logo"></div>'
+    logo_html = f'<img class="hero-logo" src="data:image/jpeg;base64,{logo_data}" alt="Ceypetco Lanka Agro Solutions logo">'
 st.markdown(
     '<div class="hero"><div class="hero-copy"><small>SRI LANKA AGRO CHEMICALS</small>'
     '<h1>Distribution &amp; sales intelligence</h1>'
@@ -898,7 +826,7 @@ st.subheader(page_topics.get(page, page))
 
 if page == "Executive overview":
     kpis(filtered)
-    line_chart(filtered, "Year", title="Yearly Net Sales")
+    bar(filtered, "Year", title="Yearly Net Sales")
     monthly_rows = data[data["Record_Type"].astype(str).str.casefold().eq("monthly")]
     trend_filters = {col: vals for col, vals in chosen.items() if col not in {"Month", "Season_Year"}}
     monthly_performance(apply_filters(monthly_rows, trend_filters), "Monthly sales trend by year", compare_years=True)
@@ -1069,7 +997,7 @@ elif page == "Dealer intelligence":
             monthly_view = monthly_rows.groupby(["Year", "Month", "_month_order"], as_index=False)["Net_Sales_LKR"].sum()
             monthly_view["Period"] = monthly_view["Month"].astype(str) + " " + monthly_view["Year"].astype(str)
             monthly_view = monthly_view.sort_values(["Year", "_month_order"])
-            monthly_view["Point_Label"] = monthly_view["Net_Sales_LKR"].map(lambda value: f"{value:,.2f}")
+            monthly_view["Point_Label"] = monthly_view["Net_Sales_LKR"].map(lambda value: f"{value:,.0f}")
             fig = px.bar(monthly_view, x="Net_Sales_LKR", y="Period", color="Year", text="Point_Label", orientation="h", barmode="group",
                           title=f"Monthly net sales trend · {dealer}",
                           labels={"Period": "Month and year", "Net_Sales_LKR": "Net sales (LKR)", "Year": "Year"},
@@ -1077,15 +1005,15 @@ elif page == "Dealer intelligence":
                           color_discrete_sequence=[TEAL, "#d9363e", "#ba8b23", "#6b4c9a"])
             fig.update_layout(template="plotly_white", paper_bgcolor="#f3f7f3", plot_bgcolor="#f3f7f3",
                               height=max(390, 46 * len(monthly_view) + 120), margin=dict(l=10, r=25, t=100, b=50),
-                              font=dict(family="DM Sans, sans-serif", color="#173a2a", size=12),
-                              title_font=dict(color="#173a2a", size=18),
-                              xaxis=dict(title="Net sales (LKR)", tickfont=dict(color="#294b34", size=12), title_font=dict(color="#173a2a", size=13), gridcolor="#d5e2d7"),
+                              font=dict(family="DM Sans, sans-serif", color="#173a2a", size=15),
+                              title_font=dict(color="#173a2a", size=22),
+                              xaxis=dict(title="Net sales (LKR)", tickfont=dict(color="#294b34", size=16), title_font=dict(color="#173a2a", size=17), gridcolor="#d5e2d7"),
                               yaxis=dict(title="Month and year", categoryorder="array", categoryarray=monthly_view["Period"].tolist(),
-                                         autorange="reversed", tickfont=dict(color="#294b34", size=12), title_font=dict(color="#173a2a", size=13), gridcolor="#d5e2d7"),
-                              legend=dict(title="Year", font=dict(color="#173a2a", size=12), title_font=dict(color="#173a2a", size=13),
+                                         autorange="reversed", tickfont=dict(color="#294b34", size=16), title_font=dict(color="#173a2a", size=17), gridcolor="#d5e2d7"),
+                              legend=dict(title="Year", font=dict(color="#173a2a", size=16), title_font=dict(color="#173a2a", size=17),
                                           orientation="h", x=0.5, xanchor="center", y=1.02, yanchor="bottom"), bargap=0.3)
-            fig.update_traces(textposition="outside", textfont=dict(color="#173a2a", size=12), cliponaxis=False,
-                              hovertemplate="%{y}<br>Net sales: LKR %{x:,.2f}<extra>%{fullData.name}</extra>")
+            fig.update_traces(textposition="outside", textfont=dict(color="#173a2a", size=18), cliponaxis=False,
+                              hovertemplate="%{y}<br>Net sales: LKR %{x:,.0f}<extra>%{fullData.name}</extra>")
             st.plotly_chart(fig, use_container_width=True)
 
         st.subheader("Materials purchased by pack size")
@@ -1096,21 +1024,102 @@ elif page == "Dealer intelligence":
         st.dataframe(material_rows, hide_index=True, use_container_width=True)
 
 elif page == "Material & pack size":
-    kpis(filtered)
-    st.subheader("District material distribution")
-    st.caption("Click a district to open its product categories, pack-size counts, recipients, and sales.")
-    district_map(filtered, "Invoiced quantity", material_details=True)
-    horizontal_bar_chart(filtered, "Year", title="Yearly Net Sales Trend")
-    bar(filtered, "Pack_Size", title="Pack-Size Distribution")
-    bar(filtered, "Material_Name", title="Materials by Net Sales", horizontal=True)
-    st.subheader("Material Intelligence")
-    top_table(filtered, "Material_Name", 100)
+    yearly_tab, monthly_tab = st.tabs(["Yearly records", "Monthly records"])
+    with yearly_tab:
+        kpis(filtered)
+        st.subheader("District material distribution")
+        st.caption("Click a district to open its product categories, pack-size counts, recipients, and sales.")
+        district_map(filtered, "Invoiced quantity", material_details=True)
+        horizontal_bar_chart(filtered, "Year", title="Yearly Net Sales Trend")
+        left, right = st.columns(2)
+        with left:
+            bar(filtered, "Material_Name", title="Materials by Net Sales", horizontal=True)
+        with right:
+            bar(filtered, "Pack_Size", title="Pack-Size Distribution")
+        st.subheader("Material Intelligence")
+        top_table(filtered, "Material_Name", 100)
+
+    with monthly_tab:
+        monthly_material = data[data["Record_Type"].astype(str).str.strip().str.casefold().eq("monthly")].copy()
+        temporal = {"Year", "Season", "Season_Year", "Month"}
+        monthly_filters = {col: values for col, values in chosen.items() if col not in temporal}
+        monthly_material = apply_filters(monthly_material, monthly_filters)
+        if monthly_material.empty:
+            st.info("No monthly material records match the current non-date filters.")
+        else:
+            years = sorted(monthly_material["Year"].dropna().astype(str).unique(),
+                           key=lambda value: (not value.isdigit(), int(value) if value.isdigit() else value))
+            year_col, month_col = st.columns(2)
+            with year_col:
+                monthly_year = st.selectbox("Monthly record year", years, key="material_monthly_year")
+            year_rows = monthly_material[monthly_material["Year"].astype(str).eq(str(monthly_year))]
+            months = sorted(year_rows["Month"].dropna().astype(str).unique(),
+                            key=lambda value: MONTHS.index(value) if value in MONTHS else 99)
+            if not months:
+                st.info(f"No monthly material records are available for {monthly_year}.")
+            else:
+                with month_col:
+                    monthly_month = st.selectbox("Month", months, index=len(months) - 1, key="material_monthly_month")
+                monthly_view = year_rows[year_rows["Month"].astype(str).eq(str(monthly_month))]
+                st.markdown(f"### {monthly_month} {monthly_year}")
+                kpis(monthly_view, key_prefix="material_monthly")
+                st.subheader("District material distribution · monthly records")
+                st.caption("Click a district to inspect monthly product categories, pack sizes, recipients, and sales.")
+                district_map(monthly_view, "Invoiced quantity", material_details=True)
+                material_left, material_right = st.columns(2)
+                with material_left:
+                    bar(monthly_view, "Material_Name", title="Monthly materials by net sales", horizontal=True)
+                with material_right:
+                    bar(monthly_view, "Pack_Size", title="Monthly pack-size distribution")
+                st.subheader("Monthly material and pack-size records")
+                monthly_detail = monthly_view.groupby(["Material_Code", "Material_Name", "Pack_Size"], as_index=False).agg(
+                    Purchase_Count=("Material_Code", "size"),
+                    Invoiced_Quantity=("Invoiced_Quantity", "sum"),
+                    Net_Sales_LKR=("Net_Sales_LKR", "sum"),
+                ).sort_values("Net_Sales_LKR", ascending=False)
+                st.dataframe(monthly_detail, hide_index=True, use_container_width=True)
 
 else:
-    kpis(filtered)
-    horizontal_bar_chart(filtered, "Year", title="Yearly Net Sales Trend")
-    metric = st.selectbox("Map metric", ["Net sales (LKR)", "Invoiced quantity", "Number of dealers", "Materials distributed", "Tax amount (LKR)"], key="geo_metric")
-    district_map(filtered, metric)
-    bar(filtered, "Region", title="Business Region Performance", horizontal=True)
-    st.subheader("Sales District Performance")
-    top_table(filtered, "Sales_District", 30)
+    yearly_tab, monthly_tab = st.tabs(["Yearly records", "Monthly records"])
+    with yearly_tab:
+        kpis(filtered)
+        horizontal_bar_chart(filtered, "Year", title="Yearly Net Sales Trend")
+        metric = st.selectbox("Map metric", ["Net sales (LKR)", "Invoiced quantity", "Number of dealers", "Materials distributed", "Tax amount (LKR)"], key="geo_metric")
+        district_map(filtered, metric)
+        bar(filtered, "Region", title="Business Region Performance", horizontal=True)
+        st.subheader("Sales District Performance")
+        top_table(filtered, "Sales_District", 30)
+
+    with monthly_tab:
+        monthly_regions = data[data["Record_Type"].astype(str).str.strip().str.casefold().eq("monthly")].copy()
+        temporal = {"Year", "Season", "Season_Year", "Month"}
+        monthly_filters = {col: values for col, values in chosen.items() if col not in temporal}
+        monthly_regions = apply_filters(monthly_regions, monthly_filters)
+        if monthly_regions.empty:
+            st.info("No monthly regional records match the current non-date filters.")
+        else:
+            years = sorted(monthly_regions["Year"].dropna().astype(str).unique(),
+                           key=lambda value: (not value.isdigit(), int(value) if value.isdigit() else value))
+            year_col, month_col = st.columns(2)
+            with year_col:
+                monthly_year = st.selectbox("Monthly record year", years, key="region_monthly_year")
+            year_rows = monthly_regions[monthly_regions["Year"].astype(str).eq(str(monthly_year))]
+            months = sorted(year_rows["Month"].dropna().astype(str).unique(),
+                            key=lambda value: MONTHS.index(value) if value in MONTHS else 99)
+            if not months:
+                st.info(f"No monthly regional records are available for {monthly_year}.")
+            else:
+                with month_col:
+                    monthly_month = st.selectbox("Month", months, index=len(months) - 1, key="region_monthly_month")
+                monthly_view = year_rows[year_rows["Month"].astype(str).eq(str(monthly_month))]
+                st.markdown(f"### {monthly_month} {monthly_year}")
+                kpis(monthly_view, key_prefix="region_monthly")
+                monthly_metric = st.selectbox(
+                    "Monthly map metric",
+                    ["Net sales (LKR)", "Invoiced quantity", "Number of dealers", "Materials distributed", "Tax amount (LKR)"],
+                    key="geo_monthly_metric",
+                )
+                district_map(monthly_view, monthly_metric)
+                bar(monthly_view, "Region", title="Monthly business region performance", horizontal=True)
+                st.subheader("Monthly sales district performance")
+                top_table(monthly_view, "Sales_District", 30)
