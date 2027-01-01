@@ -1031,11 +1031,8 @@ elif page == "Material & pack size":
         st.caption("Click a district to open its product categories, pack-size counts, recipients, and sales.")
         district_map(filtered, "Invoiced quantity", material_details=True)
         horizontal_bar_chart(filtered, "Year", title="Yearly Net Sales Trend")
-        left, right = st.columns(2)
-        with left:
-            bar(filtered, "Material_Name", title="Materials by Net Sales", horizontal=True)
-        with right:
-            bar(filtered, "Pack_Size", title="Pack-Size Distribution")
+        bar(filtered, "Material_Name", title="Materials by Net Sales", horizontal=True)
+        bar(filtered, "Pack_Size", title="Pack-Size Distribution")
         st.subheader("Material Intelligence")
         top_table(filtered, "Material_Name", 100)
 
@@ -1066,11 +1063,8 @@ elif page == "Material & pack size":
                 st.subheader("District material distribution · monthly records")
                 st.caption("Click a district to inspect monthly product categories, pack sizes, recipients, and sales.")
                 district_map(monthly_view, "Invoiced quantity", material_details=True)
-                material_left, material_right = st.columns(2)
-                with material_left:
-                    bar(monthly_view, "Material_Name", title="Monthly materials by net sales", horizontal=True)
-                with material_right:
-                    bar(monthly_view, "Pack_Size", title="Monthly pack-size distribution")
+                bar(monthly_view, "Material_Name", title="Monthly materials by net sales", horizontal=True)
+                bar(monthly_view, "Pack_Size", title="Monthly pack-size distribution")
                 st.subheader("Monthly material and pack-size records")
                 monthly_detail = monthly_view.groupby(["Material_Code", "Material_Name", "Pack_Size"], as_index=False).agg(
                     Purchase_Count=("Material_Code", "size"),
