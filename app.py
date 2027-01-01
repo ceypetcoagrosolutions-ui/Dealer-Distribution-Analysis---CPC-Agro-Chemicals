@@ -835,9 +835,12 @@ if page == "Executive overview":
     district_map(filtered, metric)
     st.subheader("Top 10 Sold-to-Parties")
     party_types = sorted(
-        party_type
-        for party_type in filtered["Sold_to_Party_Type"].dropna().astype(str).unique()
-        if party_type.strip().casefold() != "stockist"
+        (
+            party_type
+            for party_type in filtered["Sold_to_Party_Type"].dropna().astype(str).unique()
+            if party_type.strip()
+        ),
+        key=lambda party_type: (party_type.strip().casefold() != "stockist", party_type.strip().casefold()),
     )
     if party_types:
         for party_type in party_types:
