@@ -834,18 +834,11 @@ if page == "Executive overview":
     metric = st.selectbox("Map metric", ["Net sales (LKR)", "Invoiced quantity", "Number of dealers", "Materials distributed", "Tax amount (LKR)"], key="overview_metric")
     district_map(filtered, metric)
     st.subheader("Top 10 Sold-to-Parties")
-    st.subheader("Stockist List")
-    stockist_rows = filtered[filtered["Sold_to_Party_Type"].astype(str).str.strip().str.casefold().eq("stockist")]
-    stockists = sorted(
-        stockist_rows["Sold_to_Party"].dropna().astype(str).loc[lambda s: s.str.strip().ne("")].unique().tolist(),
-        key=str.casefold,
+    party_types = sorted(
+        party_type
+        for party_type in filtered["Sold_to_Party_Type"].dropna().astype(str).unique()
+        if party_type.strip().casefold() != "stockist"
     )
-    if stockists:
-        items = "".join(f"<li>{html.escape(name)}</li>" for name in stockists)
-        st.markdown(f'<div class="detail-panel"><div class="detail-count">{len(stockists):,} listed</div><ul class="detail-list">{items}</ul></div>', unsafe_allow_html=True)
-    else:
-        st.info("No stockists are available for the selected filters.")
-    party_types = sorted(filtered["Sold_to_Party_Type"].dropna().astype(str).unique())
     if party_types:
         for party_type in party_types:
             st.markdown(f"#### {party_type}")
